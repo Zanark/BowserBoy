@@ -83,8 +83,19 @@ export async function sampleGameplay({ system, seconds, stress = false }) {
     try { return render.apply(this, args); }
     finally {
       raw.renderDurationsMs.push(performance.now() - start);
-      if (fence && fence !== this.paintFence && fences.delete(fence) && !this.paintSyncFailed && !gl.isContextLost())
-        raw.gpuAcknowledgements++;
+      if (!this.paintSyncFailed && !gl.isContextLost()) {
+        if (this.paintFences) {
+          for (const tracked of fences) {
+            if (!this.paintFences.some(pending => pending.sync === tracked)) {
+              fences.delete(tracked);
+              raw.gpuAcknowledgements++;
+            }
+          }
+        } else if (fence && fence !== this.paintFence && fences.delete(fence)) {
+          // Previously deployed builds serialize one fence rather than expose a queue.
+          raw.gpuAcknowledgements++;
+        }
+      }
       if (this.lastPaint !== before) {
         const now = performance.now(), frame = readCounter();
         raw.sceneSubmissions++;
@@ -108,6 +119,8 @@ export async function sampleGameplay({ system, seconds, stress = false }) {
     previousNative = frame;
     if (document.hidden) health('Document became hidden during measurement.');
     if (view.paintSyncFailed || gl.isContextLost()) health('Scene GPU synchronization/context failed.');
+    const lights = system === 'ds' ? view.dsScreenIllumination : [view.screenIllumination];
+    if (lights.some(light => light.failed || light.sampleError)) health('LCD light sampling failed during measurement.');
     if (system === 'ds' && !controller.source) health('DS screen copying lost its native source.');
   };
   const observer = raw.longTasks === null ? null : new PerformanceObserver(list =>

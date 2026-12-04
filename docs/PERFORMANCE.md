@@ -64,7 +64,7 @@ The native API reports emulator frames, not a game's own animation rate.
 The distinct-frame metric is a source-counter proxy: it does not perform
 expensive per-frame screenshot/pixel comparisons or prove every game pixel
 changed. GPU completion does not prove a monitor displayed that frame.
-One outstanding boundary fence can remain unacknowledged at sample end.
+Up to two outstanding boundary fences can remain unacknowledged at sample end.
 
 rAF callbacks/s are diagnostic only. A 60 FPS browser animation loop cannot
 pass a 5 FPS native core, nor can a 60 FPS core hide a 5 FPS room/LCD path.
@@ -220,8 +220,9 @@ cannot establish advancing native gameplay.
 
 The corrected ordering preserves all timing results despite the capture
 failure. Actual uploaded performance artifacts: **zero**, verified through
-the run's artifacts API. The diagnostic pipeline is delivered; the application
-does **not** meet the owner's 50 FPS requirement and has not been optimized.
+the run's artifacts API. At this diagnostic stage the pipeline was delivered, but the application
+did **not** meet the owner's 50 FPS requirement. The subsequent local
+optimization results below do not replace these failed hosted receipts.
 
 Independent Pages
 [47330201855](https://github.com/Zanark/BowserBoy/actions/runs/47330201855)
@@ -230,6 +231,99 @@ in shard 18; deployment is skipped. No release gate is bypassed. The previous
 successful Pages deployment remains run 47325773973. Workflow publication,
 diagnostic execution, application performance and Pages deployment are
 separate outcomes.
+
+## Local rendering optimization qualification (December 4)
+
+Workstream 134 ([issue 133](https://github.com/Zanark/BowserBoy/issues/133))
+has a locally qualified candidate, **not a new deployment or a claim that
+the owner's games now pass**. Tests use disposable original-homebrew contexts,
+Edge 158.0.4370.61 headless, Ryzen 7 PRO 7840U / Radeon 780M through ANGLE
+D3D11, a 1440x900 viewport and the normal application lighting/settings.
+
+Each run uses 60 seconds of uninterrupted gameplay, approximately 60 seconds
+of disruptive checkpoint stress and 30 seconds of recovery. All three
+unchanged 50 FPS gates pass in both uninterrupted and recovery windows:
+
+| Console / DPR | Steady native / distinct / GPU per second | Recovery native / distinct / GPU per second | Stress cycles |
+|---|---:|---:|---:|
+| DS / 1 | 53.77 / 53.75 / 53.73 | 53.39 / 52.69 / 52.69 | 43 |
+| GBA / 1 | 60.28 / 60.11 / 60.09 | 60.27 / 59.97 / 59.94 | 56 |
+| DS / 2 | 51.50 / 51.45 / 51.43 | 50.95 / 50.22 / 50.19 | 42 |
+| GBA / 2 | 60.26 / 60.00 / 59.96 | 60.15 / 59.39 / 59.32 | 55 |
+
+DPR 2 really renders a 2880x1800 drawing buffer, not a reduced-resolution
+substitute. All four receipts have no page/console errors, native-counter
+resets or health violations. Required after-timing native PNG proof passes:
+DS 256x384/six colors; GBA 240x160/two colors. The disruptive stress windows
+are not continuous-50-FPS claims. DS DPR 2 recovery has only 0.19 FPS of GPU
+margin; these results are not a guarantee under other workloads or devices.
+No commercial ROM, personal save, owner's browser or Windows Firefox was
+qualified. Earlier hosted software-GPU failures remain failures.
+
+### Causal changes, not a low-quality mode
+
+- **Bounded presentation:** at most two actual room GPU fences may be pending.
+  Completion is polled oldest-first without blocking; source frame/revision
+  stamps suppress redundant uploads and DS LCD copies. Restore and setting
+  revisions invalidate those stamps. Legacy unversioned canvases still paint.
+- **Unchanged settled pixels:** preserve the room framebuffer and conservatively
+  crop/scissor LCD-only paints when geometry, camera, lighting, reflections and
+  viewport are unchanged. All invalidations use the ordinary full paint.
+  Render opaque LCDs before expensive shell fragments. Reuse world matrices
+  only during those settled partial paints and restore renderer/scene state
+  in `finally`. The framebuffer parity tests compare with full-room rendering
+  and the original LCD order at DPR 1 and 2.
+- **Asynchronous light sampling:** GPU-downsample the same source to 24x16,
+  retain nearest sampling and the existing linear-color average, interpolation
+  and cadence, then read via Three's asynchronous PBO/fence path. Keep one
+  sample pending, reject stale source revisions and surface readback failures.
+  Actual light-uniform changes, not merely a pending readback, invalidate
+  the room. Recreate immutable texture storage when source dimensions change.
+- **Native completion scheduling:** the actual pinned GBA Emscripten module
+  captures `options.postMainLoop` during initialization. Install that supported
+  hook through the pinned `initModule`/`EJS_Runtime` boundary and present only
+  when its actual native frame counter changes. Restore the factory immediately
+  after initialization. The ordinary room loop remains for interaction and
+  fallback; DS retains its ordinary scheduling. No emulation clock, audio,
+  frameskip, VSync, WASM or native shader was changed.
+- **Native-sized DS source:** the hidden iframe is 256x384, not 512x768;
+  each physical LCD remains native 256x192. Map stylus pixel centers over the
+  full canvas before excluding the native driver's outer endpoints. Applying
+  the old whole-canvas `extent - 1` mapping at this size truncated lower-LCD
+  `(0,0)` onto row 191 of the upper LCD. Exact-corner native brush and physical
+  pixel assertions now pass without weakening them. Projection/occlusion
+  caches also invalidate while controls are hidden.
+
+GPU timer diagnostics found room shading around 22 ms GBA / 17 ms DS before
+the partial/early-depth changes, versus roughly 6.4 / 4.9 ms afterward.
+That alone did not fix GBA: its native counter ran near 60 while parent rAF
+repeated stale frames, yielding about 41 distinct submissions/s. A paired
+12-second experiment measured 60.35 native / 41.45 distinct / 41.45 GPU
+before the native-completion hook and 60.17 / 60.17 / 60.01 afterward.
+These short causal diagnostics are separate from the sustained table.
+
+An earlier intermediate candidate genuinely failed sustained qualification:
+DS steady 49.82 native and recovery 48.62 GPU; GBA steady 42.61 GPU.
+Those failures led to further scheduling/matrix work; thresholds were not
+lowered. A third in-flight frame and a native-sized GBA iframe did not help
+and were rejected.
+
+### Correctness and remaining boundaries
+
+Syntax checks, all 76 unit cases and build pass. Seven focused browser
+regressions cover frame-listener lifecycle/monotonic clocks, native revision
+copying, hidden projection invalidation, asynchronous lighting/storage resize,
+real two-fence backpressure and exact framebuffer parity.
+
+Actual-native checks cover DS buttons, four stylus poses including exact
+corners/high-DPI phone input, quick taps, independent LCD lighting, checkpoint
+restore, console isolation, GBA native CRT and GPU recovery. After correcting
+the corner mapping, the dedicated five-case stylus/tap run passes. A final
+combined 19-case run has 18 passes and one **CDN startup failure** in the rolled
+stylus case: it reports the emulator CDN unreachable before gameplay. That
+run is not reported as green; the same rolled case passed the preceding
+dedicated run. No retry, longer deadline or weaker assertion hides the failure.
+Publication and actual public-site/laptop/game qualification remain separate.
 
 ## Reproduce locally against the deployed site
 
@@ -248,9 +342,18 @@ do not use or drive the owner's existing browser profile. Output is at
 `C:\devdesk\homedesk\BowserBoyAdvance\playwright-report\performance\index.html`
 and `C:\devdesk\homedesk\BowserBoyAdvance\test-results\performance\results.json`.
 No development server or build is started. An explicit `PERF_BASE_URL` may
-select a loopback development server for harness development only; those
+select a loopback development server for isolated candidate qualification
+or harness development; those
 results are not public-site evidence. Five-second samples are permitted for
 smoke testing but do not qualify sustained performance.
+
+For a candidate, first run `npm run build`, then start
+`node scripts\serve.mjs --dist --port 5277` in a separate owned terminal.
+Set `$env:PERF_BASE_URL = 'http://127.0.0.1:5277/'` in the test terminal
+before the same commands above. Rebuild before testing source edits: this
+server reads `dist`, not the live source tree. Do not overlap clean timing
+windows with other GPU tests or voice inference, and stop only the server
+you started when finished.
 
 The correctness suite's older isolated native-clock experiments deliberately
 stop the room or change settings. They remain separate and must not be

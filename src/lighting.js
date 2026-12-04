@@ -124,7 +124,7 @@ export function createRoomLighting() {
 }
 
 export class ScreenIllumination {
-  constructor(screen) {
+  constructor(screen, renderer) {
     RectAreaLightUniformsLib.init();
     const { width, height } = screen.geometry.userData.viewport;
     this.light = new THREE.RectAreaLight('white', 0, width, height);
@@ -137,53 +137,105 @@ export class ScreenIllumination {
     this.controlSpill.name = 'Experimental LCD control spill';
     this.controlSpill.position.z = 1.2;
     screen.add(this.controlSpill);
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = 24;
-    this.canvas.height = 16;
-    this.context = this.canvas.getContext('2d', { willReadFrequently: true, alpha: false });
-    if (!this.context) throw new Error('Screen illumination needs a 2D sampling canvas.');
-    this.context.imageSmoothingEnabled = false;
+    this.renderer = renderer;
+    this.sampleTexture = new THREE.Texture();
+    this.sampleTexture.minFilter = this.sampleTexture.magFilter = THREE.NearestFilter;
+    this.sampleTexture.generateMipmaps = false;
+    this.sampleTarget = new THREE.WebGLRenderTarget(24, 16, { depthBuffer: false, stencilBuffer: false });
+    this.sampleScene = new THREE.Scene();
+    this.sampleCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.sampleQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshBasicMaterial({ map: this.sampleTexture, toneMapped: false, depthTest: false, depthWrite: false }));
+    this.sampleScene.add(this.sampleQuad);
+    this.samplePixels = new Uint8Array(24 * 16 * 4);
     this.target = new THREE.Color(0, 0, 0);
     this.current = new THREE.Color(0, 0, 0);
     this.nextSample = 0;
     this.sampledSource = null;
+    this.sampleRevision = 0;
+    this.pendingSample = null;
+    this.sampleError = null;
     this.settled = true;
   }
 
   clear() {
+    this.changed = this.current.r !== 0 || this.current.g !== 0 || this.current.b !== 0;
     this.target.setRGB(0, 0, 0);
     this.current.copy(this.target);
     this.light.intensity = 0;
     this.controlSpill.intensity = 0;
     this.nextSample = 0;
     this.sampledSource = null;
+    this.requestedSource = null;
+    this.sampleRevision++;
+    this.sampleError = null;
     this.settled = true;
+  }
+
+  async sample(source, time, revision) {
+    const renderer = this.renderer;
+    const target = renderer.getRenderTarget(), shadows = renderer.shadowMap.needsUpdate;
+    let readback;
+    try {
+      // WebGL texture storage cannot retain the previous LCD's dimensions.
+      if (this.sampleWidth !== source.width || this.sampleHeight !== source.height) {
+        this.sampleTexture.dispose();
+        this.sampleWidth = source.width;
+        this.sampleHeight = source.height;
+      }
+      this.sampleTexture.image = source;
+      this.sampleTexture.needsUpdate = true;
+      renderer.shadowMap.needsUpdate = false;
+      renderer.setRenderTarget(this.sampleTarget);
+      renderer.render(this.sampleScene, this.sampleCamera);
+      // Three's PBO/fence path downloads only 24x16 pixels after GPU completion.
+      readback = renderer.readRenderTargetPixelsAsync(this.sampleTarget, 0, 0, 24, 16, this.samplePixels);
+    } finally {
+      renderer.setRenderTarget(target);
+      renderer.shadowMap.needsUpdate = shadows;
+    }
+    const data = await readback;
+    if (revision !== this.sampleRevision || source !== this.requestedSource) return;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      r += linearChannel[data[i]];
+      g += linearChannel[data[i + 1]];
+      b += linearChannel[data[i + 2]];
+    }
+    this.target.setRGB(r / 384, g / 384, b / 384);
+    this.nextSample = time + 125;
+    this.sampledSource = source;
   }
 
   update(source, time, delta, live = true) {
     if (!source) return;
-    if (source !== this.sampledSource || (live && time >= this.nextSample)) {
-      this.context.drawImage(source, 0, 0, 24, 16);
-      const { data } = this.context.getImageData(0, 0, 24, 16);
-      let r = 0, g = 0, b = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        r += linearChannel[data[i]];
-        g += linearChannel[data[i + 1]];
-        b += linearChannel[data[i + 2]];
-      }
-      this.target.setRGB(r / 384, g / 384, b / 384);
-      this.nextSample = time + 125;
-      this.sampledSource = source;
+    if (this.sampleError) throw this.sampleError;
+    this.requestedSource = source;
+    if (!this.pendingSample && (source !== this.sampledSource || (live && time >= this.nextSample))) {
+      const revision = this.sampleRevision;
+      this.pendingSample = this.sample(source, time, revision)
+        .catch(error => { if (revision === this.sampleRevision) this.sampleError = error; })
+        .finally(() => { this.pendingSample = null; });
     }
+    const previousR = this.current.r, previousG = this.current.g, previousB = this.current.b;
     this.current.lerp(this.target, 1 - Math.exp(-delta * 18));
-    this.settled = Math.max(Math.abs(this.current.r - this.target.r),
+    this.settled = !this.pendingSample && Math.max(Math.abs(this.current.r - this.target.r),
       Math.abs(this.current.g - this.target.g), Math.abs(this.current.b - this.target.b)) < .00001;
     if (this.settled) this.current.copy(this.target);
+    this.changed = previousR !== this.current.r || previousG !== this.current.g || previousB !== this.current.b;
     const peak = Math.max(this.current.r, this.current.g, this.current.b);
     this.light.intensity = peak * 12;
     // Reveal controls in darker scenes without lifting black or the full-white level.
     this.controlSpill.intensity = Math.pow(peak, .25) * .1;
     if (peak > 0) this.light.color.copy(this.current).multiplyScalar(1 / peak);
     this.controlSpill.color.copy(this.light.color);
+  }
+
+  dispose() {
+    this.clear();
+    this.sampleTexture.dispose();
+    this.sampleTarget.dispose();
+    this.sampleQuad.geometry.dispose();
+    this.sampleQuad.material.dispose();
   }
 }

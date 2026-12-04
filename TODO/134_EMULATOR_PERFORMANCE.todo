@@ -1,0 +1,57 @@
+Status: IN_PROGRESS
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/133
+Milestone: Remove measured GBA/DS runtime and display bottlenecks
+Dependencies: 133_HOSTED_PERFORMANCE_PIPELINE.todo
+Purpose: Prioritize playable GBA and DS performance after the owner's explicit request; retain the room, rendering quality, native settings, saves and free static hosting.
+
+Tasks:
+- Measure native execution, room submission, GPU completion and screen-copy costs separately.
+- Implement evidence-backed runtime/display improvements with focused regression coverage.
+- Compare unchanged and candidate builds on the same browser, hardware, viewport and device scale.
+- Preserve the 50FPS diagnostic floor and distinguish software CI, local hardware and commercial-game qualification.
+- Keep website/pipeline work free of charges; synchronize the actual workstream with its GitHub issue and Project.
+
+Acceptance criteria:
+Both consoles retain input, native screen content, lighting and checkpoint behavior.
+No silent quality downgrade, fake FPS, disabled room/autosave, paid runner/service
+or weakened release gate. Report actual before/after results and limitations.
+The five-second notification change is paused by the owner's priority switch.
+
+Completion evidence:
+Initial local Edge/AMD Radeon780M/DPR1 five-second diagnostic: original
+GBA60.45 native FPS; DS38.05 with room active versus52.21 with room stopped.
+The latter is an isolation experiment, NOT an acceptable production workaround.
+Local candidate now passes all unchanged50FPS native/distinct/GPU gates
+for60s steady and30s recovery, with60s disruptive checkpoint stress:
+Edge158.0.4370.61/AMD Radeon780M/1440x900, normal graphics/autosave.
+DS DPR1steady53.77/53.75/53.73,recovery53.39/52.69/52.69,43cycles.
+GBA DPR1steady60.28/60.11/60.09,recovery60.27/59.97/59.94,56cycles.
+DS DPR2steady51.50/51.45/51.43,recovery50.95/50.22/50.19,42cycles.
+GBA DPR2steady60.26/60.00/59.96,recovery60.15/59.39/59.32,55cycles.
+DPR2buffer really2880x1800. All four native PNG proofs and health checks pass.
+No quality/core-clock/shader/frameskip/audio/autosave reduction or paid service.
+Check,76unit cases,build and seven focused browser regressions pass.
+After fixing native-size corner mapping, all five actual-native stylus/tap
+cases pass. Final combined19-case run:18pass,1CDN-unreachable startup
+failure before rolled-stylus gameplay; preserve that failure rather than
+claim a green run. That rolled case passes the preceding dedicated run.
+Detailed causal changes, earlier failed samples and limits: docs/PERFORMANCE.md.
+Not pushed/deployed. Hosted software-GPU failures from133 and the owner's
+actual laptop/commercial-game qualification remain unresolved; keep this
+workstream In progress rather than equating local evidence with delivery.
+
+Completion log:
+2026-12-04: Owner directs "HEY FIX THE GBA AND DS PERFORMANCE ON PRIORITY".
+Pause popup work before source edits. Begin controlled native/room/copy isolation
+in a disposable browser; do not drive or change the owner's active browser.
+2026-12-04: Bound GPU queue at two, skip duplicate native uploads/copies,
+cache settled projections and asynchronously sample unchanged LCD lighting.
+Conservative exact LCD-only redraws and opaque early-depth remove shading
+cost without reducing resolution. Fix hidden-cache and resized-texture bugs.
+2026-12-04: Actual pinned Emscripten postMainLoop is captured at module
+initialization, not after game start. GBA native-completion presentation
+recovers roughly41to60distinct frames/s; partial paints reuse world matrices.
+Both sustained DPR1/2 runs pass. Native-sized DS reveals row191 touch
+truncation at lower-LCD origin; fix full-extent pixel-center mapping and
+retain exact native brush/physical-pixel tests. Separate CDN startup failure
+is explicit. No push/deploy or commercial-game/laptop acceptance claimed.

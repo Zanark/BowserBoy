@@ -11,6 +11,7 @@ let session;
 let started = false;
 let inputEnabled = true;
 let settingsOpen = false;
+let displayRevision = 0;
 let system = 'gba';
 let controls = CONTROLS;
 let touchDown = false;
@@ -192,6 +193,7 @@ async function restore(data) {
   try {
     loadBattery(data.sram);
     game.loadState(data.state);
+    displayRevision++;
     // Let the core render the restored state before acknowledging it or recapturing.
     await renderedFrames();
   } finally {
@@ -244,6 +246,27 @@ function initialize(data) {
     },
     EJS_ready: () => {
       const emulator = window.EJS_emulator;
+      if (system === 'gba') {
+        const initModule = emulator.initModule;
+        emulator.initModule = function (...args) {
+          const factory = window.EJS_Runtime;
+          if (typeof factory !== 'function') throw new Error('The pinned native module factory is unavailable.');
+          window.EJS_Runtime = options => {
+            let previousFrame;
+            // Emscripten captures this hook during initialization, before callMain.
+            options.postMainLoop = () => {
+              if (!started) return;
+              const frame = manager().getFrameNum();
+              if (frame === previousFrame) return;
+              previousFrame = frame;
+              emulator.canvas.dispatchEvent(new Event('bba-frame'));
+            };
+            return factory(options);
+          };
+          try { return initModule.apply(this, args); }
+          finally { window.EJS_Runtime = factory; }
+        };
+      }
       configureAudioBuffer(window.EJS_GameManager);
       const getRetroArchCfg = window.EJS_GameManager.prototype.getRetroArchCfg;
       window.EJS_GameManager.prototype.getRetroArchCfg = function () {
@@ -269,10 +292,21 @@ function initialize(data) {
         started = true;
         window.EJS_emulator.canvas.dataset.bbaDisplay = 'true';
         const emulator = window.EJS_emulator;
+        Object.defineProperties(emulator.canvas, {
+          bbaFrame: {
+            get() {
+              const frame = manager().getFrameNum();
+              if (!Number.isInteger(frame) || frame < 0) throw new Error('The native display frame counter is invalid.');
+              return `${displayRevision}:${frame}:${emulator.canvas.width}x${emulator.canvas.height}`;
+            },
+          },
+          bbaPaused: { get: () => emulator.paused },
+        });
         const changeSettingOption = emulator.changeSettingOption.bind(emulator);
         emulator.changeSettingOption = (option, ...values) => {
           const wasEnabled = option === 'vsync' && emulator.getSettingValue('vsync') === 'enabled';
           const result = changeSettingOption(option, ...values);
+          displayRevision++;
           if (option === 'vsync' && !wasEnabled) warnVSync();
           return result;
         };
@@ -322,10 +356,12 @@ function dispatchTouch(value) {
   const canvas = window.EJS_emulator.canvas;
   dsScreenRegions(canvas.width, canvas.height);
   const bounds = canvas.getBoundingClientRect();
+  // MouseEvent truncates coordinates; map pixel centers before excluding the driver's outer endpoints.
+  const coordinate = (pixel, pixels, extent) => Math.max(1,
+    Math.min(Math.ceil(extent) - 2, Math.floor((pixel + .5) / pixels * extent)));
   const options = { bubbles: true, cancelable: true, button: 0, buttons: value.pressed ? 1 : 0,
-    clientX: bounds.left + Math.max(1, (value.x + .5) / 256 * (bounds.width - 1)),
-    clientY: bounds.top + Math.max(1, (value.y + 192 + .5) / 384 * (bounds.height - 1)) };
-  // The browser driver's inclusive viewport marks its outer endpoints as offscreen.
+    clientX: bounds.left + coordinate(value.x, 256, bounds.width),
+    clientY: bounds.top + coordinate(value.y + 192, 384, bounds.height) };
   canvas.dispatchEvent(new MouseEvent('mousemove', options));
   if (touchDown !== value.pressed) canvas.dispatchEvent(new MouseEvent(value.pressed ? 'mousedown' : 'mouseup', options));
   touchDown = value.pressed;

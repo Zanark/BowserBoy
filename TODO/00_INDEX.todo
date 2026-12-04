@@ -1,5 +1,6 @@
 BowserBOY workstreams
 ====================
+134_EMULATOR_PERFORMANCE.todo - IN_PROGRESS: prioritize measured GBA/DS runtime/display fixes; popup auto-dismiss paused.
 130_CHECKED_SAVE_RELEASE.todo - DONE:1acdf01/Pages45389315872attempt2deploys through all nineteen shards;54public byte matches and three hosted native-save cases pass.
 129_NATIVE_GBA_SAVE_IMPORT.todo - DONE: raw GBA .sav import, battery-only restart and checkpoint preservation; checked deployment and hosted verification through130.
 128_SUPPLIED_DEMO_GIFS.todo - DONE: two supplied30second demos below shared-desk caption; old GIFs preserved; owner authorized media-only publication.

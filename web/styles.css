@@ -126,8 +126,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .desk[data-console=ds] #ds-open { display: grid; color: var(--ds-accent); }
 .desk[data-console=ds] :is(#quick-speed,#quick-controls,#quick-autosave,#quick-restart,#quick-screen-fullscreen,#tools-open) { display: none; }
-.ds-runtime-source { position: fixed; top: 0; left: 0; width: 512px; height: 768px; opacity: 0; pointer-events: none; z-index: -1; }
-.ds-runtime-source iframe { display: block; width: 512px; height: 768px; border: 0; }
+.ds-runtime-source { position: fixed; top: 0; left: 0; width: 256px; height: 384px; opacity: 0; pointer-events: none; z-index: -1; }
+.ds-runtime-source iframe { display: block; width: 256px; height: 384px; border: 0; }
 .ds-tools { border-color: #73bac244; background: linear-gradient(155deg,#173842,#101b28 65%); }
 .ds-tools .button-primary { background: #326e7a; border-color: #75b9c3; }
 .ds-tools .button-primary:hover:not(:disabled) { background: #40818b; }

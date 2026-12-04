@@ -14,6 +14,23 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Source completion and exact redraws (134):
+  Native GBA60FPS with room41FPS was a scheduling failure, not only GPU
+  throughput. Use the actual pinned initialization-time postMainLoop hook;
+  do not invent an onFrame API or alter native clock/audio/shader settings.
+  Bounded two-fence queue, native stamps, asynchronous LCD sampling and
+  conservative LCD-only rendering reduce repeated work without quality loss.
+  Exact full-room pixel parity covers DPR1/2 and world-matrix restoration.
+  Native-sized DS exposes a real lower-screen origin truncation; baseline
+  passes, candidate initially fails, full-extent pixel-center mapping fixes
+  actual native brush and physical LCD assertions. Rebuild dist before tests.
+  Sustained60s steady/60s checkpoint stress/30s recovery passes all unchanged
+  50FPS gates at DPR1and2: DS GPU53.73/51.43steady,52.69/50.19recovery;
+  GBA60.09/59.96steady,59.94/59.32recovery. Four required native PNGs pass.
+  Check/76units/build/seven focused browser regressions pass; dedicated five
+  stylus/tap cases pass. Combined19-case run has18passes/one CDN startup
+  failure, not a green run. Earlier intermediate sustained failures retained.
+  No paid resource, quality downgrade, push/deploy or owner-game acceptance.
 - 2026-12-04 / Diagnostic delivery is not application performance success (133):
   af9511c/47330272693produces all four complete three-phase receipts and
   zero uploaded performance artifacts. Edge DS10.58native/0.19roomFPS steady;

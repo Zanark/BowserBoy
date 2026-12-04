@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { canvasTexture, createHandheld, createLcdGeometries, createWood } from './handheld.js';
 import { GameShelves } from './game-boxes.js';
 import { createDeskLamp, createRoomLighting, ScreenIllumination } from './lighting.js';
+import { lcdPaintBounds } from './screen-paint.js';
 import { brandImage } from './brand.js';
 import { cartridgeFramingDuration, cartridgeSlideDuration, nextCartridgeElapsed } from './cartridge-motion.js';
 import { nextTransitionElapsed } from './transition-motion.js';
@@ -36,8 +37,11 @@ export class HandheldScene {
     this.dsGameplayPose = null;
     this.mode = 'table';
     this.nativeBusy = false;
+    this.onNativeFrame = () => {
+      if (this.console === 'gba') this.render(performance.now());
+    };
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -50,11 +54,15 @@ export class HandheldScene {
     const gl = this.renderer.getContext();
     this.paintSyncAvailable = ['fenceSync', 'clientWaitSync', 'deleteSync', 'flush']
       .every(method => typeof gl[method] === 'function');
+    this.paintFences = [];
     this.restoreRoomGpu = () => {
+      this.paintFences.length = 0;
       this.paintFence = null;
       this.paintSyncFailed = false;
       this.nextPaint = 0;
       this.changed = true;
+      this.screenIllumination.clear();
+      for (const illumination of this.dsScreenIllumination) illumination.clear();
     };
     this.canvas.addEventListener('webglcontextrestored', this.restoreRoomGpu);
     this.canvas.id = 'scene-canvas';
@@ -100,12 +108,14 @@ export class HandheldScene {
     this.model = createHandheld();
     this.model.root.userData.console = 'gba';
     this.screenCurved = true;
-    this.screenIllumination = new ScreenIllumination(this.model.screen);
+    this.screenIllumination = new ScreenIllumination(this.model.screen, this.renderer);
     this.scene.add(this.model.root);
     this.model.root.position.copy(tablePosition);
     this.model.root.quaternion.copy(tableQuaternion);
     this.ds = createDsHandheld();
-    this.dsScreenIllumination = this.ds.screens.map(screen => new ScreenIllumination(screen));
+    // Opaque LCD depth rejects covered shell fragments before their physical-light shading.
+    for (const screen of [this.model.screen, ...this.ds.screens]) screen.renderOrder = -1;
+    this.dsScreenIllumination = this.ds.screens.map(screen => new ScreenIllumination(screen, this.renderer));
     for (const illumination of this.dsScreenIllumination) {
       illumination.light.visible = illumination.controlSpill.visible = false;
     }
@@ -1108,6 +1118,7 @@ export class HandheldScene {
   }
 
   showPowerOff() {
+    this.source?.removeEventListener('bba-frame', this.onNativeFrame);
     this.source = null;
     this.screenIllumination.clear();
     this.setDisplay(new THREE.MeshPhysicalMaterial({
@@ -1135,7 +1146,10 @@ export class HandheldScene {
   }
 
   setScreen(canvas) {
+    this.source?.removeEventListener('bba-frame', this.onNativeFrame);
     this.source = canvas;
+    canvas.addEventListener('bba-frame', this.onNativeFrame);
+    this.lastGbaFrame = undefined;
     this.screenIllumination.clear();
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -1146,6 +1160,7 @@ export class HandheldScene {
   }
 
   showStatus(title, detail) {
+    this.source?.removeEventListener('bba-frame', this.onNativeFrame);
     this.source = null;
     this.screenIllumination.clear();
     const map = canvasTexture(720, 480, (context, width, height) => {
@@ -1168,11 +1183,15 @@ export class HandheldScene {
     return { x: (point.x + 1) * this.width / 2, y: (1 - point.y) * this.height / 2 };
   }
 
-  fenceRoomPaint() {
+  fenceRoomPaint(time) {
     if (!this.paintSyncAvailable) return;
     const gl = this.renderer.getContext();
-    this.paintFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    if (this.paintFence) gl.flush();
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (sync) {
+      this.paintFences.push({ sync, submitted: time });
+      this.paintFence = sync;
+      gl.flush();
+    }
     else if (!gl.isContextLost()) this.failRoomPaint();
   }
 
@@ -1184,6 +1203,7 @@ export class HandheldScene {
   }
 
   render(time) {
+    time = Math.max(time, this.lastRender ?? time);
     if (document.fullscreenElement?.id === 'screen-focus') {
       this.lastRender = time;
       this.renderedLastFrame = false;
@@ -1191,6 +1211,7 @@ export class HandheldScene {
     }
     const gl = this.renderer.getContext();
     if (gl.isContextLost()) {
+      this.paintFences.length = 0;
       this.paintFence = null;
       this.lastRender = time;
       this.dsController?.paintScreens();
@@ -1198,26 +1219,28 @@ export class HandheldScene {
     }
     const delta = Math.max(0, (time - (this.lastRender ?? time - 16.67)) / 1000);
     this.lastRender = time;
-    if (this.paintFence) {
-      const status = gl.clientWaitSync(this.paintFence, 0, 0);
-      if (status !== gl.TIMEOUT_EXPIRED) {
-        gl.deleteSync(this.paintFence);
-        this.paintFence = null;
-        if (status === gl.WAIT_FAILED) {
-          this.failRoomPaint();
-        } else {
-          const elapsed = Math.max(0, time - this.paintSubmitted);
-          const recoveryLimit = this.mode === 'playing' && !this.transition && !this.cartridgeMotion && !this.gameShelves.motion ? 1000 : 200;
-          // Moderate frames need no extra idle; severe stalls still need native-runtime headroom.
-          this.nextPaint = time + (elapsed > 100 ? Math.min(recoveryLimit, elapsed * 2) : 0);
-        }
-      }
-    } else if (this.renderedLastFrame) {
+    let completed = false, elapsed = 0;
+    for (const fence of this.paintFences) {
+      const status = gl.clientWaitSync(fence.sync, 0, 0);
+      if (status === gl.TIMEOUT_EXPIRED) break;
+      gl.deleteSync(fence.sync);
+      if (status === gl.WAIT_FAILED) this.failRoomPaint();
+      else elapsed = Math.max(elapsed, time - fence.submitted);
+      completed = true;
+      fence.completed = true;
+    }
+    this.paintFences = this.paintFences.filter(fence => !fence.completed);
+    this.paintFence = this.paintFences.at(-1)?.sync ?? null;
+    if (completed) {
+      const recoveryLimit = this.mode === 'playing' && !this.transition && !this.cartridgeMotion && !this.gameShelves.motion ? 1000 : 200;
+      this.nextPaint = time + (elapsed > 100 ? Math.min(recoveryLimit, elapsed * 2) : 0);
+    } else if (!this.paintFence && this.renderedLastFrame) {
       const recoveryLimit = this.mode === 'playing' && !this.transition && !this.cartridgeMotion ? 1000 : 200;
       this.nextPaint = time + (delta > .05 ? Math.min(recoveryLimit, delta * 2000) : 0);
     }
     this.renderedLastFrame = false;
-    const paintDue = !this.paintFence && !this.paintSyncFailed && (this.lightingChanged || time >= (this.nextPaint ?? 0)) &&
+    // Two in-flight frames avoid a fence roundtrip halving FPS, without an unbounded GPU queue.
+    const paintDue = this.paintFences.length < 2 && !this.paintSyncFailed && (this.lightingChanged || time >= (this.nextPaint ?? 0)) &&
       !this.nativeBusy && !document.querySelector('dialog[open]');
     const cartridgeMotion = this.cartridgeMotion;
     const cartridgeElapsed = cartridgeMotion ? nextCartridgeElapsed(cartridgeMotion, time, paintDue) : 0;
@@ -1338,11 +1361,14 @@ export class HandheldScene {
     const faceMoving = this.pear.updateFace(delta, this.pearGaze, this.reducedMotion.matches);
     this.changed ||= buttonsMoving || bodyMoving || limbsMoving || faceMoving || consolesMoving || axolotlMoving;
     this.dsController?.paintStylus();
-    this.dsController?.paintScreens();
     // Recovery and modal tools leave the native core running without room paints.
     if (!paintDue) return;
+    this.dsController?.paintScreens();
     this.gameShelves.paint(time);
-    if (this.source) this.model.screen.material.map.needsUpdate = true;
+    const gbaFrame = this.source?.bbaPaused && this.console === 'gba' ? undefined : this.source?.bbaFrame;
+    const gbaFrameChanged = !!this.source && (gbaFrame === undefined || gbaFrame !== this.lastGbaFrame);
+    const dsFrameChanged = this.dsController?.screenVersion !== this.lastDsScreenVersion;
+    if (gbaFrameChanged) this.model.screen.material.map.needsUpdate = true;
     const lightDelta = Math.max(0, (time - (this.lastPaint ?? time - 16.67)) / 1000);
     this.dsController?.paint(time, lightDelta);
     if (!this.screenIllumination.failed) {
@@ -1374,22 +1400,50 @@ export class HandheldScene {
     const activeRoot = this.activeModel.root;
     const poseChanged = this.lastModel !== activeRoot || !this.lastPosition?.equals(activeRoot.position) ||
       !this.lastRotation?.equals(activeRoot.quaternion) || !this.lastCamera?.equals(this.camera.position);
-    if (!this.source && !this.dsController?.running && !this.dsController?.inserting && !this.cartridgeMotion && !this.changed && !this.dsReflectionsDirty && !poseChanged && !buttonsMoving &&
-        !adapting && this.screenIllumination.settled && this.dsScreenIllumination.every(light => light.settled)) return;
+    const cameraChanged = !this.lastCameraMatrix?.equals(this.camera.matrixWorldInverse) ||
+      !this.lastCameraProjection?.equals(this.camera.projectionMatrix);
+    const viewportChanged = this.width !== this.lastPaintWidth || this.height !== this.lastPaintHeight ||
+      this.canvas.width !== this.lastPaintBufferWidth || this.canvas.height !== this.lastPaintBufferHeight;
+    const lightChanged = [this.screenIllumination, ...this.dsScreenIllumination].some(light => light.changed);
+    if (!gbaFrameChanged && !dsFrameChanged && !this.dsController?.inserting && !this.cartridgeMotion && !this.changed && !this.dsReflectionsDirty && !poseChanged && !buttonsMoving &&
+        !adapting && !cameraChanged && !viewportChanged && !lightChanged) return;
     this.renderer.shadowMap.needsUpdate ||= !!this.changed || poseChanged || buttonsMoving;
     // Sample the actual room once per settled pose/light change, only for DS paint.
+    const reflectionsChanged = this.dsReflectionsDirty;
     if (this.dsReflectionsDirty && !this.lightingChanged && !this.transition && !this.gameShelves.motion && !this.drag && !this.pinch && !this.companionMove && !this.consoleMove &&
         !consolesMoving && this.pearMotion.sleeping && this.axolotlMotion.sleeping) this.updateDsReflections();
-    this.renderer.render(this.scene, this.camera);
+    const fullPaint = this.changed || poseChanged || cameraChanged || adapting || lightChanged ||
+      this.lightingChanged || reflectionsChanged || this.renderer.shadowMap.needsUpdate || !!this.transition || !!this.cartridgeMotion ||
+      !!this.dsController?.inserting || viewportChanged;
+    const screens = [
+      ...(gbaFrameChanged ? [this.model.screen] : []),
+      ...(dsFrameChanged && this.dsController?.source ? this.ds.screens : []),
+    ];
+    const scissor = fullPaint ? null : lcdPaintBounds(screens, this.camera, this.width, this.height);
+    let paintCamera = this.camera;
+    if (scissor) {
+      paintCamera = (this.screenPaintCamera ??= this.camera.clone()).copy(this.camera);
+      paintCamera.setViewOffset(this.width, this.height, scissor.x, this.height - scissor.y - scissor.height, scissor.width, scissor.height);
+      this.renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
+      this.renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
+      this.renderer.setScissorTest(true);
+    }
+    const updateWorldMatrices = this.scene.matrixWorldAutoUpdate;
+    if (scissor) this.scene.matrixWorldAutoUpdate = false;
+    try { this.renderer.render(this.scene, paintCamera); }
+    finally {
+      this.scene.matrixWorldAutoUpdate = updateWorldMatrices;
+      this.renderer.setScissorTest(false);
+      this.renderer.setViewport(0, 0, this.width, this.height);
+    }
     this.gameShelves.acknowledgePaint(time);
     this.pear.acknowledgeFacePaint();
     this.lightingChanged = false;
     this.pearMotion.acknowledgePaint();
     this.axolotlMotion.acknowledgePaint();
     for (const motion of Object.values(this.consoleMotions)) motion.acknowledgePaint();
-    // Canvas light readbacks can drain the entire GPU queue. Wait without blocking
-    // before sampling or submitting another room frame; native LCD copies stay live.
-    this.fenceRoomPaint();
+    // Poll completion without blocking and retain backpressure when both frames are pending.
+    this.fenceRoomPaint(time);
     this.paintSubmitted = time;
     if (transition) {
       transition.elapsed = transitionElapsed;
@@ -1410,6 +1464,14 @@ export class HandheldScene {
       }
     }
     this.lastPaint = time;
+    this.lastGbaFrame = gbaFrame;
+    this.lastDsScreenVersion = this.dsController?.screenVersion;
+    (this.lastCameraMatrix ??= new THREE.Matrix4()).copy(this.camera.matrixWorldInverse);
+    (this.lastCameraProjection ??= new THREE.Matrix4()).copy(this.camera.projectionMatrix);
+    this.lastPaintWidth = this.width;
+    this.lastPaintHeight = this.height;
+    this.lastPaintBufferWidth = this.canvas.width;
+    this.lastPaintBufferHeight = this.canvas.height;
     this.renderedLastFrame = true;
     this.lastModel = activeRoot;
     this.lastPosition = activeRoot.position.clone();
@@ -1434,13 +1496,16 @@ export class HandheldScene {
   }
 
   dispose() {
+    this.source?.removeEventListener('bba-frame', this.onNativeFrame);
     window.removeEventListener('blur', this.cancelPearOnBlur);
     window.removeEventListener('pointermove', this.trackPearCursor);
     document.removeEventListener('pointerleave', this.clearPearCursor);
     window.removeEventListener('blur', this.clearPearCursor);
     this.renderer.setAnimationLoop(null);
     this.canvas.removeEventListener('webglcontextrestored', this.restoreRoomGpu);
-    if (this.paintFence) this.renderer.getContext().deleteSync(this.paintFence);
+    for (const { sync } of this.paintFences) this.renderer.getContext().deleteSync(sync);
+    this.screenIllumination.dispose();
+    for (const illumination of this.dsScreenIllumination) illumination.dispose();
     this.observer.disconnect();
     this.dsReflection?.dispose();
     this.dsReflectionCube.dispose();

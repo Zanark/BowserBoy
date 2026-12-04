@@ -491,6 +491,7 @@ export class DsController {
         else this.feedback('DS is retained in memory only. Browser saving is unavailable; export a checkpoint before leaving this page.', true);
         await this.command('setPaused', true);
         this.suspended = true;
+        this.inactiveCopiedSource = null;
       }
     } finally { this.busy = false; this.update(); }
   }
@@ -675,7 +676,11 @@ export class DsController {
   }
   paintScreens() {
     if (this.loading || !this.source) return;
+    const inactive = this.suspended && this.view.console !== 'ds';
+    if (inactive && this.inactiveCopiedSource === this.source) return;
     try {
+      const frame = this.source.bbaPaused && this.view.console === 'ds' ? undefined : this.source.bbaFrame;
+      if (frame !== undefined && this.copiedSource === this.source && this.copiedFrame === frame) return;
       const regions = dsScreenRegions(this.source.width, this.source.height);
       for (const [i, region] of regions.entries()) {
         const ctx = this.outputs[i].getContext('2d');
@@ -683,6 +688,10 @@ export class DsController {
         ctx.drawImage(this.source, region.x, region.y, region.width, region.height, 0, 0, 256, 192);
         this.model.screens[i].material.map.needsUpdate = true;
       }
+      this.copiedSource = this.source;
+      this.copiedFrame = frame;
+      this.screenVersion = (this.screenVersion ?? 0) + 1;
+      this.inactiveCopiedSource = inactive ? this.source : null;
     } catch (error) {
       this.feedback(error.message, true);
       this.source = null; this.openTools();
@@ -690,20 +699,40 @@ export class DsController {
   }
   projectControls() {
     this.projectStylus();
+    const camera = this.view.camera;
+    const cameraChanged = !this.controlCamera?.equals(camera.matrixWorldInverse) ||
+      !this.controlProjection?.equals(camera.projectionMatrix) ||
+      this.controlWidth !== this.view.width || this.controlHeight !== this.view.height;
+    const lidChanged = !this.controlLid?.equals(this.model.lid.matrixWorld);
+    (this.controlCamera ??= new THREE.Matrix4()).copy(camera.matrixWorldInverse);
+    (this.controlProjection ??= new THREE.Matrix4()).copy(camera.projectionMatrix);
+    (this.controlLid ??= new THREE.Matrix4()).copy(this.model.lid.matrixWorld);
+    this.controlWidth = this.view.width;
+    this.controlHeight = this.view.height;
+    const inputAllowed = this.inputAllowed();
     for (const [id, control] of this.model.controls) {
+      if (cameraChanged || lidChanged) control.projectedMatrix = null;
       const button = id === 'power' ? $('ds-hardware-power') : document.querySelector(`[data-ds-control="${id}"]`);
       button.hidden = this.view.console !== 'ds' || this.view.mode !== 'playing' || !!this.view.transition;
-      button.disabled = id === 'power' ? this.busy || !!this.view.gameShelves.motion : !this.inputAllowed();
+      button.disabled = id === 'power' ? this.busy || !!this.view.gameShelves.motion : !inputAllowed;
       if (button.hidden) continue;
+      // Occlusion raycasts depend on geometry/camera pose, not every native game frame.
+      if (!cameraChanged && !lidChanged && control.projectedMatrix?.equals(control.anchor.matrixWorld)) {
+        button.hidden = control.projectedHidden;
+        continue;
+      }
+      (control.projectedMatrix ??= new THREE.Matrix4()).copy(control.anchor.matrixWorld);
       const world = control.anchor.getWorldPosition(new THREE.Vector3());
       const normal = new THREE.Vector3(0, 0, 1).transformDirection(this.model.root.matrixWorld);
       const projected = world.clone().project(this.view.camera);
       const facing = normal.dot(this.view.camera.position.clone().sub(world)) > 0;
       button.hidden = !facing || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1 || projected.z < -1 || projected.z > 1;
+      control.projectedHidden = button.hidden;
       if (button.hidden) continue;
       this.view.raycaster.setFromCamera(new THREE.Vector2(projected.x, projected.y), this.view.camera);
       const cover = this.view.raycaster.intersectObject(this.model.lid, true)[0];
       button.hidden = !!cover && cover.distance < this.view.camera.position.distanceTo(world) - .08;
+      control.projectedHidden = button.hidden;
       if (button.hidden) continue;
       const point = this.view.project(control.anchor);
       const distance = this.view.camera.position.distanceTo(control.anchor.getWorldPosition(new THREE.Vector3()));
