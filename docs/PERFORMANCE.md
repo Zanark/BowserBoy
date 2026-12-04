@@ -151,7 +151,7 @@ owner's exact laptop conditions or identify the root cause.
 Windows Firefox could not create WebGL2
 (`AllowWebgl2:false restricts context creation on this system`). Both tests
 failed startup and measured no FPS. The owner approved the Linux Firefox
-alternative; its actual hosted qualification is pending.
+alternative; subsequent qualification is recorded below.
 The independent Pages run
 [47314519227](https://github.com/Zanark/BowserBoy/actions/runs/47314519227)
 failed the existing raw-save reload test's 120-second deadline in shard 15,
@@ -173,7 +173,7 @@ as root but supplies `/github/home` owned by `pwuser`. Playwright reports
 that Firefox cannot launch with that ownership mismatch and explicitly
 recommends `HOME=/root`. The benchmark step now sets that container-owned
 home, without changing browser security flags, renderer settings or quality.
-Its actual hosted qualification is pending; do not report Firefox FPS from
+Subsequent qualification is recorded below; do not report Firefox FPS from
 this failed launch.
 
 The independent unchanged Pages run
@@ -183,17 +183,53 @@ No application-source performance fix is included.
 
 The HOME-corrected run
 [47325954680](https://github.com/Zanark/BowserBoy/actions/runs/47325954680)
-does launch Firefox, boot both native demos and identify llvmpipe. However,
+does launch Firefox, expose both demos' native APIs/settings and identify llvmpipe. However,
 its native screenshot callback never returns; both tests spend their entire
 510-second deadline before any FPS window. Those are **not Firefox FPS
 results**. The harness now performs framebuffer proof after measurements,
 with the explicit 30-second capture deadline above. It does not skip proof
 to pass, lower the 50 FPS floor or change runtime/browser quality settings.
-That reporting correction still requires actual hosted qualification.
+The reporting correction is qualified in the next section.
 Windows Edge completes both consoles again (DS steady native 7.32 FPS,
 room/GPU 0.16/s), and the unchanged Pages run
 [47325773973](https://github.com/Zanark/BowserBoy/actions/runs/47325773973)
 passes all 21 jobs and deploys.
+
+## Completed diagnostic qualification
+
+[Run 47330272693](https://github.com/Zanark/BowserBoy/actions/runs/47330272693),
+harness `af9511c05defde97a1fa4fd21dafde147618e3bc`, produces four complete
+steady/stress/recovery receipts at the requested 60 seconds and DPR 1.
+All four tests correctly remain **failed**, not waived or retried.
+
+| Host / browser / console | Steady native FPS | Distinct LCD / GPU acknowledgements per second | Recovery native FPS |
+|---|---:|---:|---:|
+| Windows Edge / DS | 10.58 | 0.19 / 0.19 | 10.23 |
+| Windows Edge / GBA | 7.06 | 0.11 / 0.11 | 7.46 |
+| Linux Firefox / DS | 0 counter advancement | 0 / 0.55 | 0 counter advancement |
+| Linux Firefox / GBA | 0 counter advancement | 0 / 0.45 | 0 counter advancement |
+
+Edge uses SwiftShader and verifies nonblank native framebuffers after timing.
+Firefox uses llvmpipe, observes no native counter advancement throughout all
+three windows, and fails native PNG proof at its explicit 30-second deadline.
+Those are observed counter results, not default values or qualified playable
+Firefox FPS. The backend/framebuffer remains unqualified; do not extrapolate
+these software-GPU results to the owner's laptop or claim a root cause.
+Both browsers exercise checkpoint UI cycles, but UI acknowledgements alone
+cannot establish advancing native gameplay.
+
+The corrected ordering preserves all timing results despite the capture
+failure. Actual uploaded performance artifacts: **zero**, verified through
+the run's artifacts API. The diagnostic pipeline is delivered; the application
+does **not** meet the owner's 50 FPS requirement and has not been optimized.
+
+Independent Pages
+[47330201855](https://github.com/Zanark/BowserBoy/actions/runs/47330201855)
+fails the unchanged LCD-size/power-slider browser case's 120-second deadline
+in shard 18; deployment is skipped. No release gate is bypassed. The previous
+successful Pages deployment remains run 47325773973. Workflow publication,
+diagnostic execution, application performance and Pages deployment are
+separate outcomes.
 
 ## Reproduce locally against the deployed site
 

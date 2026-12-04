@@ -404,4 +404,4 @@ See workstreams24/25; aesthetic approval and chaptered book remain separate.
 126_MOVABLE_CONTROL_DOCKS.todo - IN_PROGRESS: independently movable and collapsible console/lighting panels.
 131_PARK_SHELVES_TEN_CHECKPOINTS.todo - DONE: dormant shelves, ten manual slots per console, immediate bottom-bar pickers and collapsed defaults; published under132.
 132_PUBLISH_TEN_CHECKPOINTS.todo - DONE: checked Pages47304336219,21successful jobs,54matching hosted files and five hosted cases.
-133_HOSTED_PERFORMANCE_PIPELINE.todo - IN_PROGRESS: real hosted native/scene FPS, Windows Edge/Linux Firefox, checkpoint stress/recovery, owner-selected50FPS; logs-only, no artifact/cache uploads.
+133_HOSTED_PERFORMANCE_PIPELINE.todo - DONE: four complete hosted FPS/stress/recovery receipts, Windows Edge/Linux Firefox; logs-only, no artifact/cache uploads. Product50FPS still FAILS; runtime optimization separate.

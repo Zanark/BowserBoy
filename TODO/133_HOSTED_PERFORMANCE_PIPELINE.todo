@@ -1,4 +1,4 @@
-Status: IN_PROGRESS
+Status: DONE
 GitHub issue: https://github.com/Zanark/BowserBoy/issues/132
 Milestone: Measure actual deployed GBA/DS performance instead of inferring it from browser animation
 Dependencies: 132_PUBLISH_TEN_CHECKPOINTS.todo
@@ -26,15 +26,19 @@ explicitly defers the account-level hard cap and directs continued development
 without chargeable services; do not claim account billing was verified.
 
 Completion evidence:
-Published first implementation0dd113803ded42626436209188008e0b03b60c3b.
-https://github.com/Zanark/BowserBoy/actions/runs/47314543584:
-Windows Edge completes steady/checkpoint-stress/recovery for both consoles,
-correctly failing50FPS on SwiftShader. DS native10.61/display0.18 steady;
-native10.75/display0.19 recovery. Windows Firefox lacks WebGL2 and measures
-no FPS. Owner approves Windows Edge/Linux Firefox; local correction pending
-hosted qualification; no account billing hard cap verified.
-Pages47314519227fails existing raw-save reload120s deadline/shard15;
-deploy skipped. No production-source or quality change.
+Published qualified diagnostic harnessaf9511c05defde97a1fa4fd21dafde147618e3bc.
+https://github.com/Zanark/BowserBoy/actions/runs/47330272693:
+All FOUR receipts complete steady/checkpoint-stress/recovery. Edge/SwiftShader
+DS10.58native/0.19roomFPS steady and10.23native recovery; GBA7.06native steady.
+Firefox/llvmpipe records no native counter advancement throughout both
+consoles' windows, then required PNG proof fails its explicit30s deadline.
+This is unqualified native gameplay, not a fabricated/default FPS success.
+All50FPS/health/proof failures remain failures. Actual remote artifacts0.
+Public-main standard runners, manual-only, logs/summary and no cache writes.
+No runtime performance fix or account-wide billing verification is claimed.
+Independent Pages47330201855fails unchanged LCD-size/power-slider120s case
+in shard18; deployment skipped, gates preserved. Last successful47325773973.
+Detailed receipts, history and limits: docs/PERFORMANCE.md.
 
 Completion log:
 2026-12-04: Owner requests a new GitHub stress/FPS pipeline and reports roughly
@@ -67,3 +71,14 @@ measurements on capture failure. No runtime or graphics changes. Edge again
 completes both consoles; DS7.32native/0.16roomFPS steady. Actual artifact0.
 Unchanged Pages47325773973SUCCEEDS(all21jobs). Reporting fix qualification
 pending; do not claim Firefox FPS from the timed-out screenshot run.
+2026-12-04: af9511c/47330272693qualifies the diagnostic pipeline: four full
+three-phase receipts, real checkpoint UI cycles, preserved50FPS failures and
+zero remote performance artifacts. Edge proves nonblank native frames after
+timing; Firefox's unchanged native counter stays0 and required capture fails
+within30s without erasing measured windows. Do not equate checkpoint UI
+success with advancing gameplay or call Firefox qualified playable FPS.
+Mark this pipeline-only workstreamDONE; product performance is still failing,
+no quality/runtime workaround was made and the laptop remains unqualified.
+Pages47330201855fails unchanged scene.spec.mjs:746case120s/shard18; preserve
+the deployment gate and last successful47325773973. Final receipt publication
+is separate from resolving application performance.
