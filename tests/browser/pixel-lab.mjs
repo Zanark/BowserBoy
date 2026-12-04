@@ -1,7 +1,12 @@
 import { expect } from '@playwright/test';
 
-export const waitForDesk = async (page, { expandDock = false } = {}) => {
+export const waitForDesk = async (page, { expandDock = false, expandPanels = true } = {}) => {
   await page.locator('#scene-loading').waitFor({ state: 'hidden' });
+  if (expandPanels) {
+    for (const [actions, toggle] of [['#console-actions', '#console-toggle'], ['#lighting-buttons', '#lighting-toggle']]) {
+      if (await page.locator(actions).isHidden()) await page.locator(toggle).click();
+    }
+  }
   if (expandDock && await page.locator('#dock-actions').isHidden()) await page.locator('#dock-toggle').click();
 };
 

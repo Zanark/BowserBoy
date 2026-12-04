@@ -77,4 +77,6 @@ test('newest manual or automatic checkpoint is selected without assuming a slot 
   const manual3 = { createdAt: '2026-01-01T13:00:00.000Z' };
   assert.equal(latestSlot({ automatic, manual, manual2 }), manual2);
   assert.equal(latestSlot({ automatic, manual, manual2, manual3 }), manual3);
+  const manual10 = { createdAt: '2026-01-01T14:00:00.000Z' };
+  assert.equal(latestSlot({ automatic, manual, manual2, manual3, manual10 }), manual10);
 });

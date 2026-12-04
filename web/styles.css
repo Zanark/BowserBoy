@@ -125,7 +125,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .scene-actions { gap: 3px; }
 }
 .desk[data-console=ds] #ds-open { display: grid; color: var(--ds-accent); }
-.desk[data-console=ds] :is(#quick-speed,#quick-controls,#quick-autosave,#quick-save,#quick-load,#quick-slots,#quick-restart,#quick-screen-fullscreen,#tools-open) { display: none; }
+.desk[data-console=ds] :is(#quick-speed,#quick-controls,#quick-autosave,#quick-restart,#quick-screen-fullscreen,#tools-open) { display: none; }
 .ds-runtime-source { position: fixed; top: 0; left: 0; width: 512px; height: 768px; opacity: 0; pointer-events: none; z-index: -1; }
 .ds-runtime-source iframe { display: block; width: 512px; height: 768px; border: 0; }
 .ds-tools { border-color: #73bac244; background: linear-gradient(155deg,#173842,#101b28 65%); }
@@ -265,3 +265,8 @@ body.dragging #scene-canvas { outline: 4px solid #f6e5aa; outline-offset: -4px; 
   *, *::before, *::after { transition: none !important; }
   .desk-heading h1::after, .scene-loading-logo::after { content: none; animation: none; }
 }
+#checkpoint-picker { width: min(94vw, 560px); max-height: 85dvh; overflow-y: auto; padding: 22px; color: #eef4ed; background: #16211e; border: 1px solid #6b8c76; border-radius: 18px; }
+#checkpoint-picker::backdrop { background: #06100bbb; }
+#checkpoint-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#checkpoint-choices button { min-height: 54px; white-space: normal; }
+@media (max-width: 430px) { #checkpoint-choices { grid-template-columns: 1fr; } }

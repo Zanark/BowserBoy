@@ -2,7 +2,7 @@ export const RUNTIME = 'emulatorjs-4.2.3-mgba';
 export const MAX_ROM_BYTES = 32 * 1024 * 1024;
 export const MAX_STATE_BYTES = 16 * 1024 * 1024;
 export const MAX_BACKUP_BYTES = 24 * 1024 * 1024;
-export const MANUAL_SLOTS = ['manual', 'manual2', 'manual3'];
+export const MANUAL_SLOTS = Array.from({ length: 10 }, (_, index) => index ? `manual${index + 1}` : 'manual');
 
 export async function digest(bytes) {
   const hash = await crypto.subtle.digest('SHA-256', bytes);

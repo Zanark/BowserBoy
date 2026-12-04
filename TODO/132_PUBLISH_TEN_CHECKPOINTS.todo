@@ -1,0 +1,28 @@
+Status: IN_PROGRESS
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/131
+Milestone: Publish and monitor the ten-slot checkpoint and parked-shelf release
+Dependencies: 131_PARK_SHELVES_TEN_CHECKPOINTS.todo
+Purpose: Deliver the owner's December4 authorized push/deployment and verify its actual public outcome.
+
+Tasks:
+- Review and commit only the owned feature, tests, current documentation and tracking.
+- Push the exact source to main using the verified repository/account.
+- Monitor the existing Pages build and all nineteen browser shards through deployment.
+- Investigate failures at their real boundary without bypassing assertions or gates.
+- Verify public artifact bytes and actual GBA/DS checkpoint controls.
+
+Acceptance criteria:
+Exact pushed source has a successful checked Pages workflow and deployment.
+Public files correspond to that artifact. Both consoles expose ten separate
+manual slots; checkpoint selection is immediate, shelves absent and initial
+bars collapsed. Existing browser saves and import safeguards remain intact.
+Do not equate deployment, live verification or tests with user visual approval.
+
+Completion evidence:
+Pending authorized commit, push, checked deployment and public verification.
+Local feature qualification is recorded separately in workstream131.
+
+Completion log:
+2026-12-04: Owner explicitly requested push, deploy and monitor. Verified main,
+Zanark author/committer and authenticated GitHub identity, canonical repository
+Zanark/BowserBoy with push access. Existing Pages gates remain unchanged.

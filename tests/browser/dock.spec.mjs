@@ -4,7 +4,7 @@ import { powerOn, demoReady, nativeFrame, waitForDesk } from './pixel-lab.mjs';
 
 const runtime = page => page.frames().find(frame => frame.url().endsWith('player.html'));
 const ready = async (page, { expandDock = true } = {}) => {
-  await waitForDesk(page, { expandDock });
+  await waitForDesk(page, { expandDock, expandPanels: expandDock });
   await expect(page.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
 };
 
@@ -48,6 +48,10 @@ test('tools dock starts collapsed at bottom-left and either console reveals its 
     const toggle = page.locator('#dock-toggle');
     await expect(page.locator('#dock-actions')).toBeHidden();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#console-actions')).toBeHidden();
+    await expect(page.locator('#lighting-buttons')).toBeHidden();
+    await page.locator('#console-toggle').click();
+    await page.locator('#lighting-toggle').click();
     await expect(toggle).toHaveAccessibleName('Expand tools dock');
     const box = await dock.boundingBox();
     expect(box.x).toBeCloseTo(12, 0);
@@ -819,6 +823,7 @@ test('small axolotl lamp has real mesh switching, independent sleep and bright g
   });
   const samples = [];
   for (const [level, button] of [[.5, 'axolotl-sleep'], [1, 'axolotl-bright']]) {
+    if (await page.locator('#lighting-buttons').isHidden()) await page.locator('#lighting-toggle').click();
     await page.locator('#axolotl-open').click();
     await page.locator(`#${button}`).click();
     await expect(page.locator(`#${button}`)).toHaveAttribute('aria-pressed', 'true');
@@ -994,7 +999,7 @@ test.describe('axolotl touch', () => {
   });
 });
 
-test('three checkpoint slots stay independent and reject invalid slots without changing legacy saves', async ({ page }) => {
+test('ten checkpoint slots stay independent and reject invalid slots without changing legacy saves', async ({ page }) => {
   await page.goto('./');
   await ready(page);
   const result = await page.evaluate(async () => {
@@ -1008,16 +1013,17 @@ test('three checkpoint slots stay independent and reject invalid slots without c
     await store.putSlot(game, 'automatic', capture(4));
     await store.putSlot(game, 'manual2', capture(2));
     await store.putSlot(game, 'manual3', capture(3));
+    await store.putSlot(game, 'manual10', capture(10));
     let error;
-    try { await store.putSlot(game, 'manual4', capture(9)); }
+    try { await store.putSlot(game, 'manual11', capture(9)); }
     catch (failure) { error = failure.message; }
     const record = await store.get(game.id);
     await store.putBattery(game, new Uint8Array([99]));
     const poweredOff = await store.get(game.id);
-    return { slots: ['manual', 'manual2', 'manual3', 'automatic'].map(slot => [...record[slot].state]),
+    return { slots: ['manual', 'manual2', 'manual3', 'manual10', 'automatic'].map(slot => [...record[slot].state]),
       error, coldBoot: poweredOff.bootMode, retained: [...poweredOff.manual2.state], battery: [...poweredOff.battery.sram] };
   });
-  expect(result).toEqual({ slots: [[1], [2], [3], [4]], error: 'Unknown save slot.', coldBoot: 'battery', retained: [2], battery: [99] });
+  expect(result).toEqual({ slots: [[1], [2], [3], [10], [4]], error: 'Unknown save slot.', coldBoot: 'battery', retained: [2], battery: [99] });
 });
 
 for (const exit of ['Escape', 'button']) {
@@ -1425,6 +1431,8 @@ test('quick actions reach real core speed and retain the live LCD through screen
 test('quick actions persist autosave off, restore selected slots and perform a safe physical restart', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 720 });
   await demoWithAutosaveOff(page);
+  const dialogs = [];
+  page.on('dialog', dialog => dialogs.push(dialog.message()));
   let frame = runtime(page);
   const identity = await frame.evaluate(() => window.runtimeIdentity = crypto.randomUUID());
   await page.locator('#quick-slots').click();
@@ -1433,11 +1441,16 @@ test('quick actions persist autosave off, restore selected slots and perform a s
   await page.locator('#tools-close').click();
   const saved = await frame.evaluate(() => window.EJS_emulator.canvas.toDataURL());
   await page.locator('#quick-save').click();
+  await expect(page.locator('#checkpoint-choices button')).toHaveCount(10);
+  await page.locator('[data-checkpoint="manual2"]').click();
   await expect(page.locator('#notice')).toContainText('Slot 2');
   await page.locator('#quick-load').click();
+  await expect(page.locator('[data-checkpoint="manual10"]')).toBeDisabled();
+  await page.locator('[data-checkpoint="manual2"]').click();
   await expect(page.locator('#notice')).toContainText('restored');
   expect(await frame.evaluate(() => window.EJS_emulator.canvas.toDataURL())).toBe(saved);
   expect(await frame.evaluate(() => window.runtimeIdentity)).toBe(identity);
+  expect(dialogs).toEqual([]);
   await page.waitForTimeout(16000);
   const records = await page.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open('bowser-boy-advance');

@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { demoReady, powerOn, denyScreenWakeLock, runtimeFrame, waitForDesk } from './pixel-lab.mjs';
-import { replayLibrary } from './game-library-fixtures.mjs';
 
 const dsFrame = page => runtimeFrame(page, '#ds-runtime-mount');
 const stylusFits = (page, limitY = .98) => page.evaluate(async limit => {
@@ -1743,12 +1742,38 @@ test('DS reload resumes the latest manual checkpoint rather than a cold game', a
   await expect.poll(async () => (await framePixels(page)).marker.left).toBeGreaterThan(140);
   await page.keyboard.up('ArrowRight');
   const savedLeft = (await framePixels(page)).marker.left;
-  await page.locator('#ds-open').click();
-  await page.locator('#ds-save').click();
-  await expect(page.locator('#ds-status')).toContainText('DS checkpoint saved');
+  const dialogs = [];
+  page.on('dialog', dialog => dialogs.push(dialog.message()));
+  await page.locator('#quick-save').click();
+  await expect(page.locator('#checkpoint-picker-title')).toHaveText('Save DS checkpoint');
+  await expect(page.locator('#checkpoint-choices button')).toHaveCount(10);
+  await page.screenshot({ path: test.info().outputPath('ds-ten-checkpoints.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.locator('#checkpoint-picker').evaluate(element =>
+    element.scrollWidth <= element.clientWidth && element.getBoundingClientRect().width <= innerWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('ds-ten-checkpoints-phone.png') });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.locator('[data-checkpoint="manual10"]').click();
+  await expect(page.locator('#ds-status')).toContainText('DS checkpoint saved in Slot 10');
   await expect(page.locator('#ds-save')).toBeEnabled();
+  await page.locator('#quick-load').click();
+  await expect(page.locator('#checkpoint-picker-title')).toHaveText('Load DS checkpoint');
+  await expect(page.locator('[data-checkpoint="manual"]')).toBeDisabled();
+  await page.evaluate(async () => {
+    const { view } = await import('./src/app.js');
+    void view.dsController.operation(() => new Promise(resolve => { window.finishCheckpointBusy = resolve; }));
+  });
+  await expect(page.locator('[data-checkpoint="manual10"]')).toBeDisabled();
+  await page.evaluate(() => window.finishCheckpointBusy());
+  await expect(page.locator('[data-checkpoint="manual10"]')).toBeEnabled();
+  await expect(page.locator('[data-checkpoint="manual"]')).toBeDisabled();
+  await page.locator('[data-checkpoint="manual10"]').click();
+  await expect(page.locator('#ds-status')).toContainText('DS Slot 10 checkpoint restored');
+  expect(dialogs).toEqual([]);
+  await expect.poll(async () => (await framePixels(page)).marker.left).toBe(savedLeft);
   page.once('dialog', dialog => dialog.accept());
   await page.reload();
+  await waitForDesk(page);
   await expect(page.locator('#select-ds')).toBeEnabled({ timeout: 90000 });
   await page.locator('#select-ds').click();
   await page.locator('#ds-open').click();
@@ -1764,9 +1789,4 @@ test('DS reload resumes the latest manual checkpoint rather than a cold game', a
     .toContain('Latest DS checkpoint resumed. GBA saves are separate.');
   await expect.poll(async () => (await framePixels(page)).marker.left).toBe(savedLeft);
   expect(errors).toEqual([]);
-});
-
-test('actual original DS runtime replays A-B-A and shortcuts the current game', async ({ page }) => {
-  test.setTimeout(600000);
-  await replayLibrary(page, 'ds');
 });

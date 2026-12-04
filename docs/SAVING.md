@@ -4,8 +4,7 @@
 
 This guide covers the current GBA console on the **BowserBOY** website.
 The chrome website rebrand does not change saves, ROM identity, backup format,
-storage keys or the purple console artwork. No additional console save model
-is implemented.
+GBA storage keys or the purple console artwork. DS saves remain in their separate database.
 
 ## Three different things
 
@@ -15,14 +14,22 @@ cartridge's own save point is not necessarily the exact current frame.
 
 **Checkpoint:** the instant emulator state plus available battery-save bytes.
 Auto-save updates one rolling slot every 15 seconds; Save checkpoint updates the
-selected one of three independent manual slots. The original manual checkpoint
-remains Slot 1; Slots 2 and 3 do not replace it. The dock's slot icon opens the
-selector; its save/load icons use that selection. Selecting the same ROM normally
-loads the newest checkpoint across all four slots. Restore
+selected one of ten independent manual slots. The original manual checkpoint
+remains Slot 1. The bottom dock's Save and Load icons each open a ten-slot chooser;
+choosing a slot acts immediately, without confirmation. Empty Load choices are
+disabled. Saving replaces only that slot; loading replaces current progress.
+The drawer's Save/Restore act immediately on its selected slot.
+Selecting the same ROM normally loads the newest checkpoint across all eleven slots. Restore
 returns to the selected manual slot and, with auto-save enabled, updates the rolling slot
 to the exact restored checkpoint bytes. Import likewise keeps its validated
 source checkpoint as the new resume point; neither immediately recaptures a
 possibly stale native frame. Subsequent normal timer captures can advance it.
+
+DS also has ten manual slots, separate from its 30-second rolling checkpoint.
+Its old single checkpoint is copied to Slot 1 during the database upgrade.
+Choose DS before using the shared bottom Save/Load icons; they target the selected
+console. DS drawer slot selection is independent of GBA. Existing import-backup
+and raw-save replacement confirmations remain safeguards, not checkpoint prompts.
 
 **Backup:** Export captures the current running session directly to a downloaded
 `.bba-save` file, independently of whether a browser checkpoint write succeeds.

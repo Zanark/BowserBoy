@@ -1,6 +1,7 @@
+// Archived December4: the owner parked the shelf-library feature.
 import { test, expect } from '@playwright/test';
 import { createDemoRom } from '../../scripts/demo-rom.mjs';
-import { waitForDesk } from './pixel-lab.mjs';
+import { waitForDesk } from '../browser/pixel-lab.mjs';
 import { ready, attach, finished, playAttached } from './game-library-fixtures.mjs';
 
 test('six spine-out boxes render; physical click opens a real case and missing ROM stays honest', async ({ page }, testInfo) => {

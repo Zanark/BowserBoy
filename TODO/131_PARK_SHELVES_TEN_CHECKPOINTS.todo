@@ -1,0 +1,43 @@
+Status: DONE; local implementation qualified, not pushed or deployed.
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/130
+Milestone: Local desk simplification and checkpoint controls
+Dependencies: Existing separate GBA/DS runtime and browser storage
+
+Purpose:
+Honor the owner's December4 request to park the shelf-library idea for future
+reconsideration and make checkpoint choice direct, without confirmation prompts.
+
+Tasks:
+- Remove active shelf boxes, last-played loose cartridges, Games UI and preload.
+- Preserve archived source, cached files and prior saves.
+- Provide ten manual slots, separate from automatic saves, on both consoles.
+- Bottom Save and Load show ten choices; choosing one acts immediately.
+- Start tools, console and lighting bars collapsed while preserving drag/toggle.
+- Update affected tests and current user documentation; narrate via new Verona.
+
+Acceptance criteria:
+No active shelves or library loading, retained cache still readable. Legacy GBA
+Slot1 and DS single checkpoint retained. Slot10 works; Slot11 rejected; automatic
+saves do not overwrite manual slots. Empty loads disabled. No checkpoint action
+calls confirm. All bars start collapsed and remain usable/movable.
+
+Completion evidence:
+Syntax, 69 unit tests and static build pass. Twelve unique affected browser
+cases pass across focused runs: parked shelf/cache retention, DS v1 migration,
+ten-slot GBA storage, real GBA bottom picker save/load/restart/reload, real DS
+Slot10 bottom picker save/load/reload without confirmation dialogs, all-bars
+collapsed defaults, both independently movable panels, three desk-clearance
+cases and axolotl controls. Desktop/390px actual chooser images inspected;
+phone chooser has contained vertical scrolling and no horizontal overflow.
+No commit/push/deploy requested or performed. User visual acceptance is separate.
+
+Completion log:
+2026-12-04: Implementation started from clean source at 7fd0c3a. New scoped Verona
+narration completed, no audible-quality claim.
+2026-12-04: Initial six browser cases passed. Follow-up found old DS-only toolbar
+CSS hiding the new shared checkpoint actions; repaired production selector.
+A lighting fixture now explicitly expands its newly collapsed bar before use.
+Two repaired cases passed; unrelated assertions, render quality and deadlines
+unchanged. Parked feature browser coverage retained outside the active runner,
+not converted to skips. Existing caches and historical books remain intact.
+GitHub issue/Project/body/backlink mapping verified; final Done sync follows.

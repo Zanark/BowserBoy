@@ -10,9 +10,12 @@ async function ready(page) {
   await page.evaluate(async () => {
     const { view } = await import('./src/app.js');
     view.renderer.setAnimationLoop(null);
-    view.gameShelves.setLastPlayed('gba-1', 'Pixel Lab clearance fixture');
-    const prop = view.gameShelves.lastCards.get('gba');
-    prop.position.set(4.3, prop.position.y, -1.9);
+    const { Mesh, BoxGeometry, MeshStandardMaterial } = await import('three');
+    const prop = new Mesh(new BoxGeometry(1.7, .35, 1.1), new MeshStandardMaterial({ color: '#334433' }));
+    prop.name = 'clearance test prop';
+    prop.position.set(4.3, .2, -1.9);
+    view.scene.add(prop);
+    view.deskObjects.push(prop);
     view.deskPropHomes.set(prop, prop.position.clone());
   });
 }

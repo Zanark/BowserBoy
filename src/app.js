@@ -7,7 +7,6 @@ import { playStartup, playStartupSound } from './startup.js';
 import { icon } from './icons.js';
 import { loadBrand } from './brand.js';
 import { DsController } from './ds-controller.js';
-import { GameLibrary } from './game-library.js';
 import { bindDock } from './dock.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,6 +23,7 @@ let busy = true;
 let storageAvailable = false;
 let autoSave = true;
 let selectedSlot = 'manual';
+let checkpointTarget = null;
 let launchCallbacks = null;
 const pending = new Map();
 const pointers = new Map();
@@ -67,6 +67,7 @@ const docks = [
   bindDock($('lighting-dock'), 'lighting dock'),
 ];
 const setDockCollapsed = docks[0].setCollapsed;
+$('checkpoint-slot').replaceChildren(...MANUAL_SLOTS.map((slot, index) => new Option(`Slot ${index + 1}`, slot)));
 document.querySelector('.skip-link').addEventListener('click', () => {
   if ($('dock-actions').hidden) $('dock-toggle').click();
 });
@@ -74,13 +75,15 @@ document.querySelector('.skip-link').addEventListener('click', () => {
 function renderQuickControls() {
   const number = MANUAL_SLOTS.indexOf(selectedSlot) + 1;
   const saved = record?.[selectedSlot];
-  icon($('quick-save'), 'save', `Save checkpoint to slot ${number}`);
-  icon($('quick-load'), 'load', `Load last checkpoint from slot ${number}`);
+  icon($('quick-save'), 'save', 'Save checkpoint: choose slot');
+  icon($('quick-load'), 'load', 'Load checkpoint: choose slot');
   icon($('quick-autosave'), 'autosave', `Turn automatic checkpoints ${autoSave ? 'off' : 'on'}`);
   $('quick-autosave').setAttribute('aria-pressed', String(autoSave));
   $('autosave-toggle').setAttribute('aria-pressed', String(autoSave));
   $('autosave-description').textContent = autoSave ? 'A checkpoint every 15 seconds.' : 'Off. Use Save checkpoint before leaving.';
-  $('quick-save-time').textContent = saved ? new Date(saved.createdAt).toLocaleString() : `Slot ${number} is empty.`;
+  $('quick-save-time').textContent = view?.console === 'ds' ?
+    `DS Slot ${MANUAL_SLOTS.indexOf(ds?.selectedSlot ?? 'manual') + 1}. Save or Load to view all slots.` :
+    saved ? new Date(saved.createdAt).toLocaleString() : `Slot ${number} is empty.`;
   for (const [index, slot] of MANUAL_SLOTS.entries()) {
     $('checkpoint-slot').options[index].textContent = `Slot ${index + 1}${record?.[slot] ? ' / saved' : ' / empty'}`;
   }
@@ -124,7 +127,6 @@ const storageReady = store.open().then(() => {
 
 function updateControls() {
   const boxMoving = !!view?.gameShelves.motion;
-  if (library) $('game-library-open').disabled = busy || boxMoving || selectingConsole || !!ds?.busy || !!view?.transition;
   for (const id of ['select-gba', 'select-ds']) $(id).disabled = busy || boxMoving || selectingConsole || !!ds?.busy || !view;
   for (const id of ['upload', 'rom-file', 'demo', 'volume', 'mute', 'shader', 'reset-controls']) $(id).disabled = busy;
   for (const id of ['pause', 'fullscreen', 'export', 'import', 'native-open']) $(id).disabled = !running || busy;
@@ -141,8 +143,9 @@ function updateControls() {
   $('restore').disabled = !running || busy || !record?.[selectedSlot];
   $('autosave-toggle').disabled = !storageAvailable || busy;
   $('checkpoint-slot').disabled = busy;
-  $('quick-save').disabled = $('save').disabled;
-  $('quick-load').disabled = $('restore').disabled;
+  const activeDs = view?.console === 'ds';
+  $('quick-save').disabled = activeDs ? !ds?.running || ds.busy || !ds.storageAvailable : $('save').disabled;
+  $('quick-load').disabled = activeDs ? !ds?.running || ds.busy || !ds.storageAvailable : !running || busy || !MANUAL_SLOTS.some(slot => record?.[slot]);
   $('quick-autosave').disabled = $('autosave-toggle').disabled;
   for (const id of ['quick-speed', 'quick-restart']) $(id).disabled = !running || busy;
   $('quick-screen-fullscreen').disabled = !running || busy;
@@ -152,6 +155,7 @@ function updateControls() {
   if (view) view.nativeBusy = running && busy && !boxMoving;
   view?.setPower(powered);
   renderQuickControls();
+  updateCheckpointChoices();
 }
 
 async function operation(action) {
@@ -554,14 +558,73 @@ function restoreCheckpoint() {
   return operation(async () => {
     const saved = record?.[selectedSlot];
     if (!saved) throw new Error('There is no checkpoint in the selected slot yet.');
-    if (!confirm('Restore the quick-save checkpoint? Progress since that checkpoint will be replaced.')) return;
     await command('restore', saved);
     if (autoSave && storageAvailable) await persist('automatic', saved);
     notice('Quick-save checkpoint restored.');
   });
 }
-for (const id of ['save', 'quick-save']) $(id).addEventListener('click', () => void saveCheckpoint());
-for (const id of ['restore', 'quick-load']) $(id).addEventListener('click', () => void restoreCheckpoint());
+$('save').addEventListener('click', () => void saveCheckpoint());
+$('restore').addEventListener('click', () => void restoreCheckpoint());
+function updateCheckpointChoices() {
+  if (!checkpointTarget) return;
+  const { action, system } = checkpointTarget;
+  const unavailable = system === 'ds' ? !ds?.running || ds.busy || !ds.storageAvailable :
+    !running || busy || (action === 'save' && !storageAvailable);
+  for (const button of $('checkpoint-choices').children) {
+    button.disabled = unavailable || (action === 'load' && button.dataset.empty === 'true');
+  }
+}
+async function openCheckpointPicker(action) {
+  const system = view?.console === 'ds' ? 'ds' : 'gba';
+  const slots = system === 'ds' ? await ds.store.getSlots(ds.game.id) : record;
+  checkpointTarget = { action, system, gameId: system === 'ds' ? ds.game.id : game.id };
+  $('checkpoint-picker-title').textContent = `${action === 'save' ? 'Save' : 'Load'} ${system === 'ds' ? 'DS' : 'GBA'} checkpoint`;
+  $('checkpoint-choices').replaceChildren(...MANUAL_SLOTS.map((slot, index) => {
+    const saved = slots?.[slot];
+    const button = document.createElement('button');
+    button.className = 'button button-secondary';
+    button.dataset.checkpoint = slot;
+    button.dataset.empty = String(!saved);
+    button.textContent = `Slot ${index + 1} / ${saved ? new Date(saved.createdAt).toLocaleString() : 'empty'}`;
+    button.disabled = action === 'load' && !saved;
+    return button;
+  }));
+  updateCheckpointChoices();
+  releaseHostInputs();
+  ds?.releaseInputs();
+  $('checkpoint-picker').showModal();
+}
+for (const [id, action] of [['quick-save', 'save'], ['quick-load', 'load']]) {
+  $(id).addEventListener('click', () => {
+    void openCheckpointPicker(action).catch(error => {
+      console.error('Checkpoint chooser:', error);
+      notice(error.message, true);
+    });
+  });
+}
+$('checkpoint-picker-close').addEventListener('click', () => $('checkpoint-picker').close());
+$('checkpoint-choices').addEventListener('click', event => {
+  const slot = event.target.closest('[data-checkpoint]')?.dataset.checkpoint;
+  if (!MANUAL_SLOTS.includes(slot) || !checkpointTarget) return;
+  const { action, system, gameId } = checkpointTarget;
+  $('checkpoint-picker').close();
+  checkpointTarget = null;
+  if (system === 'ds') {
+    void ds.operation(async () => {
+      if (ds.game?.id !== gameId) throw new Error('The DS cartridge changed. Choose a checkpoint again.');
+      ds.selectedSlot = slot;
+      $('ds-checkpoint-slot').value = slot;
+      if (action === 'save') await ds.save(slot);
+      else await ds.restore(slot);
+    });
+  } else {
+    if (game?.id !== gameId) { notice('The GBA cartridge changed. Choose a checkpoint again.', true); return; }
+    selectedSlot = slot;
+    $('checkpoint-slot').value = slot;
+    if (action === 'save') void saveCheckpoint();
+    else void restoreCheckpoint();
+  }
+});
 $('checkpoint-slot').addEventListener('change', () => {
   selectedSlot = $('checkpoint-slot').value;
   updateControls();
@@ -741,8 +804,9 @@ $('tools-open').addEventListener('click', openTools);
 for (const [id, target] of [['quick-controls', 'controls-heading'], ['quick-slots', 'checkpoint-slot']]) {
   $(id).addEventListener('click', () => {
     openTools();
-    $(target).scrollIntoView({ block: 'center', behavior: 'instant' });
-    if (target === 'checkpoint-slot') $(target).focus();
+    const activeTarget = target === 'checkpoint-slot' && view?.console === 'ds' ? 'ds-checkpoint-slot' : target;
+    $(activeTarget).scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (target === 'checkpoint-slot') $(activeTarget).focus();
     else document.querySelector('[data-binding]').focus({ preventScroll: true });
   });
 }
@@ -1149,41 +1213,11 @@ async function restoreConsole() {
     $('power-label').textContent = 'POWER ON / INSERT CARTRIDGE';
   }
 }
-void restoreConsole().then(async () => {
-  if (!view) return;
-  library = new GameLibrary(view, store, {
-    storageAvailable: () => storageAvailable,
-    isBusy: () => busy || ds.busy || selectingConsole || !!view.transition || !!view.gameShelves.motion,
-    current: system => (system === 'gba' ? game : ds.game)?.id ?? null,
-    notice,
-    operation,
-    selectConsole,
-    load: async (slot, entry, { preload = false } = {}) => {
-      const file = new File([entry.file], entry.name);
-      if (slot.system === 'ds') {
-        if (!preload && ds.game?.id === entry.gameId) {
-          if (!ds.running) await ds.launch(ds.storageAvailable ? await ds.store.get(entry.gameId) : null, null);
-          return true;
-        }
-        await ds.load(file, { focus: false, animate: false, preload });
-        return true;
-      }
-      if (preload && game) return game.id === entry.gameId;
-      if (game?.id !== entry.gameId) {
-        if (!await loadRom(file, { remember: !preload, animate: false })) return false;
-      }
-      if (!preload && !powered) await togglePower();
-      return true;
-    },
-  });
-  await library.initialize();
-}).catch((error) => {
-  console.error(library ? 'Restoring game shelves:' : 'Restoring console:', error);
-  notice(library ? `Game shelves could not restore: ${error.message} Use Games to reattach a valid local file.` :
-    `The console could not be restored: ${error.message}`, true);
+void restoreConsole().catch((error) => {
+  console.error('Restoring console:', error);
+  notice(`The console could not be restored: ${error.message}`, true);
 }).finally(() => {
   busy = false;
-  if (library) { library.render(); $('game-library-open').disabled = false; }
   $('scene').dataset.ready = 'true';
   updateControls();
 });

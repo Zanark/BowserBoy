@@ -24,10 +24,13 @@ still reads ADVANCE. That artwork is not the website's chrome logo.
 | DS tools/Inspect, loading LCD and lower-body underside | `assets/ds-logo.png` | Latest supplied transparent DS identity; no lid emblem |
 
 The DS adds a separate model and stylus beside GBA, a console
-selector and independent DeSmuME session. Separate three-box shelves now
-provide an origin-local game library, not a downloadable ROM collection.
+selector and independent DeSmuME session. The three-box shelf library is parked
+at the owner's December4 request: the scene constructs an empty detached shelf
+container, with no boxes/cards, active controller, Games UI or shelf preload.
+Existing `shelf:*` records and source factories remain preserved for possible
+future reuse, not silently deleted or loaded.
 The earlier decorative cartridges are archived in a detached factory.
-See the [library contract](GAME-LIBRARY.md) for state ownership, physical
+See the [historical library contract](GAME-LIBRARY.md) for state ownership, physical
 animation, precise private paths and the empty public manifest boundary.
 
 The repository is `Zanark/BowserBoy`; historical Pages links and the local

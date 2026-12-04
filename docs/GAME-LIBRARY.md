@@ -1,5 +1,13 @@
 # Physical game shelves and local library
 
+> **Parked December4, 2026 at the owner's request.** This is historical feature
+> documentation, not the current interface. Shelves, boxes, loose last-played
+> cartridges, Games controls and shelf preloading are inactive. Use the ordinary
+> GBA/DS cartridge file pickers instead. Existing cached files/covers/selections
+> are preserved, not erased or automatically loaded. Source remains available
+> for a future explicitly approved return; old browser cases are retained in
+> `tests/archived`, outside the active gate. Do not re-enable it just to run them.
+
 [Player guide](GUIDE.md) | [Architecture](ARCHITECTURE.md) | [Workstream 125](../TODO/125_GAME_SHELVES.todo)
 
 The desk has two separate wall shelves: three original cardboard GBA boxes

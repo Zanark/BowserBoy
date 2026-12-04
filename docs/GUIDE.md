@@ -2,9 +2,9 @@
 
 [Visual showcase](../README.md) | [Play online](https://zanark.github.io/BowserBoy/) | [Engineering book](book/README.md)
 
-**Game shelves:** [attach ROMs/covers, use the six physical boxes, and find
-the exact private upload folders](GAME-LIBRARY.md). Disk uploads are local
-development only; Pages imports remain browser-local.
+**Game shelves are parked** at the owner's request. Use the ordinary GBA/DS ROM
+pickers. The [historical library guide](GAME-LIBRARY.md) and cached local files
+are preserved for possible future reuse; no boxes or library preloads are active.
 
 **First public release: [v1.0.0](releases/v1.0.0/README.md), 2026-11-06.**
 The owner designated the independently qualified `c3d9dbd` application as this
@@ -19,8 +19,8 @@ The console selector and lighting panel have independent **Move** handles and
 **Collapse/Expand** buttons, like the bottom tools dock. Drag with mouse or
 touch, or focus a handle and use arrow keys; Shift moves faster, Home resets
 that panel, and Escape cancels an active drag. Collapsing does not change the
-selected console or light settings. Both top panels start expanded; the bottom
-tools dock retains its collapsed start. Moved panels are kept within the player
+selected console or light settings. All three bars start collapsed.
+Moved panels are kept within the player
 when resized or expanded, and positions reset on reload.
 
 **BowserBOY** is the website/table, using the supplied chrome sparkle logo
@@ -259,10 +259,14 @@ native output, separately from its integer-scaled WebGL canvas, then copies
 the two halves to the matching physical screens. Unsupported layouts fail
 explicitly. This does not lower the Three.js renderer's resolution.
 
-**Progress:** the independent `bowserboy-ds` IndexedDB database stores one
-checkpoint per exact ROM SHA-256 and runtime identity. Running, unpaused
-sessions auto-save every 30 seconds; **Save checkpoint** saves immediately.
-**Restore checkpoint** replaces current progress with that stored checkpoint.
+**Progress:** the independent `bowserboy-ds` IndexedDB database stores ten manual
+checkpoints and a separate rolling automatic checkpoint per exact ROM SHA-256
+and runtime identity. Its former single checkpoint is preserved as Slot 1.
+Running, unpaused sessions auto-save every 30 seconds. In the bottom bar,
+**Save checkpoint** and **Load checkpoint** each offer all ten slots for the
+selected console; choosing one acts immediately without confirmation.
+The DS drawer's Save/Restore act on its independently selected DS slot.
+Saving replaces only that manual slot; restoring replaces current progress.
 Reopening the same ROM after a page reload resumes it; the ROM itself is
 not persisted. Selecting another cartridge saves the old session first.
 Storage errors are visible, disable browser checkpoint controls, and leave
@@ -292,7 +296,7 @@ it opens DS tools with an insertion explanation rather than pretending to boot.
 **Scope:** original Nintendo DS direct boot with local cartridge files.
 No DSi, wireless/multiplayer, firmware-menu boot, offline-first guarantee or
 universal commercial-game compatibility. The GBA's CRT presets, advanced
-settings, three save slots, speed controls and LCD-only fullscreen are not
+settings, speed controls and LCD-only fullscreen are not
 promised for DS. Desktop Edge and a 390px responsive viewport are checked;
 real-phone touch/performance, microphone/camera support, commercial
 compatibility and long-duration audio remain unqualified. Runtime CDN code
@@ -709,9 +713,11 @@ view. Scroll within it for sound settings and help.*
 - **Auto-save:** one rolling checkpoint every 15 seconds while enabled;
   its on/off choice is remembered across refreshes.
   The newest stored checkpoint resumes when the same ROM is selected again.
-- **Save checkpoint:** three independent manual slots, unaffected by rolling
+- **Save checkpoint:** ten independent manual slots per console, unaffected by rolling
   auto-saves. Original quick saves remain in **Slot 1**. Choose a slot in
-  Cartridges or through the dock's slot icon; save/load uses that selection.
+  Cartridges for its immediate Save/Restore buttons. The bottom dock's Save and
+  Load buttons each show ten slot choices for the selected console. Choose one
+  to act immediately, with no confirmation; empty Load slots are disabled.
 - **Export / Import backup:** carry the current session in a `.bba-save` file.
   The exact ROM content and runtime version must match; checksums detect damaged
   backup data. Export works even if browser checkpoint writes fail. Each backup

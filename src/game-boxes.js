@@ -163,12 +163,13 @@ export function createGameBox(slot) {
 }
 
 export class GameShelves {
-  constructor(view) {
+  constructor(view, { enabled = true } = {}) {
     this.view = view;
     this.root = new THREE.Group();
     this.root.name = 'GBA and DS game library shelves';
     this.boxes = new Map();
     this.lastCards = new Map();
+    if (!enabled) return;
     const wood = new THREE.MeshStandardMaterial({ map: createWood(), color: '#8a593c',
       emissive: '#8a593c', emissiveIntensity: 2.5, roughness: .87 });
     const metal = new THREE.MeshStandardMaterial({ color: '#3c4249', metalness: .6, roughness: .58 });

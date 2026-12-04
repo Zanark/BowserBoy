@@ -112,7 +112,7 @@ export class HandheldScene {
     this.ds.root.position.copy(dsTablePosition);
     this.ds.root.quaternion.copy(dsTableQuaternion);
     this.scene.add(this.ds.root);
-    this.gameShelves = new GameShelves(this);
+    this.gameShelves = new GameShelves(this, { enabled: false });
     this.pear = createPearBoy();
     this.pear.root.position.copy(pearHome);
     this.pearMotion = new PearMotion(this.pear.root.position);

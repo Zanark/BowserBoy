@@ -4,6 +4,7 @@ import { defaultPreferences } from './preferences.js';
 import { bindKeyboard } from './keyboard.js';
 import { canvasTexture } from './handheld.js';
 import { DsSaveStore } from './ds-store.js';
+import { MANUAL_SLOTS } from './cartridge.js';
 import { playDsStartupSound } from './startup.js';
 import { drawLcdCrt } from './lcd-crt.js';
 
@@ -145,13 +146,11 @@ export class DsController {
     }));
     for (const id of ['ds-power', 'ds-hardware-power']) $(id).addEventListener('click', () =>
       void this.operation(() => this.togglePower()));
-    $('ds-save').addEventListener('click', () => void this.operation(() => this.save()));
-    $('ds-restore').addEventListener('click', () => void this.operation(async () => {
-      const capture = await this.store.get(this.game.id);
-      if (!capture) throw new Error('No DS checkpoint is stored for this cartridge yet.');
-      await this.command('restore', capture);
-      this.feedback('DS checkpoint restored.');
-    }));
+    this.selectedSlot = 'manual';
+    $('ds-checkpoint-slot').replaceChildren(...MANUAL_SLOTS.map((slot, index) => new Option(`Slot ${index + 1}`, slot)));
+    $('ds-checkpoint-slot').addEventListener('change', event => { this.selectedSlot = event.target.value; this.update(); });
+    $('ds-save').addEventListener('click', () => void this.operation(() => this.save(this.selectedSlot)));
+    $('ds-restore').addEventListener('click', () => void this.operation(() => this.restore(this.selectedSlot)));
     $('ds-export').addEventListener('click', () => void this.operation(async () => {
       const capture = await this.command('capture');
       const url = URL.createObjectURL(await encodeDsBackup(this.game.id, capture));
@@ -254,6 +253,7 @@ export class DsController {
     $('ds-mute').disabled = this.busy;
     for (const id of ['ds-pause', 'ds-export', 'ds-import']) $(id).disabled = this.busy || !this.running;
     for (const id of ['ds-save', 'ds-restore']) $(id).disabled = this.busy || !this.running || !this.storageAvailable;
+    $('ds-checkpoint-slot').disabled = this.busy;
     $('ds-pause').textContent = this.paused ? 'Resume DS' : 'Pause DS';
     $('ds-cancel').hidden = !this.launchCallbacks;
     this.onState();
@@ -353,7 +353,7 @@ export class DsController {
     try {
       const game = await identifyDsRom(file);
       if (this.running) await this.save();
-      const saved = this.storageAvailable ? await this.store.get(game.id) : null;
+      const saved = this.storageAvailable ? await this.store.latest(game.id) : null;
       this.clear();
       this.cartridge = file; this.game = game;
       this.battery = saved?.sram ?? null;
@@ -462,15 +462,22 @@ export class DsController {
     } else if (data.type === 'bba:tools') this.openTools();
     else if (data.type === 'bba:notice') this.feedback(data.message, data.error === true);
   }
-  async save() {
+  async restore(slot) {
+    const capture = await this.store.get(this.game.id, slot);
+    if (!capture) throw new Error('No DS checkpoint is stored in this slot yet.');
+    await this.command('restore', capture);
+    this.battery = capture.sram;
+    this.feedback(`DS Slot ${MANUAL_SLOTS.indexOf(slot) + 1} checkpoint restored.`);
+  }
+  async save(slot = 'automatic') {
     const capture = await this.command('capture');
     this.battery = capture.sram;
     if (!this.storageAvailable) throw new Error('DS browser storage is unavailable. Use Export checkpoint before switching or powering off.');
-    await this.persist(capture);
-    this.feedback(`DS checkpoint saved at ${new Date().toLocaleTimeString()}. Export for a portable backup.`);
+    await this.persist(capture, slot);
+    this.feedback(`DS checkpoint saved${slot === 'automatic' ? ' automatically' : ` in Slot ${MANUAL_SLOTS.indexOf(slot) + 1}`} at ${new Date().toLocaleTimeString()}. Export for a portable backup.`);
   }
-  async persist(capture) {
-    try { await this.store.put(this.game.id, capture); }
+  async persist(capture, slot = 'automatic') {
+    try { await this.store.put(this.game.id, capture, slot); }
     catch (error) { this.storageAvailable = false; throw new Error(`DS checkpoint was not saved: ${error.message}. Export a backup before leaving.`); }
   }
   async suspend() {

@@ -1,7 +1,8 @@
+// Archived with the inactive shelf-library feature, not part of the current gate.
 import { expect } from '@playwright/test';
 import { createDemoRom } from '../../scripts/demo-rom.mjs';
 import { createDsDemoRom } from '../../scripts/demo-ds-rom.mjs';
-import { waitForDesk } from './pixel-lab.mjs';
+import { waitForDesk } from '../browser/pixel-lab.mjs';
 
 export async function ready(page) {
   await page.goto('./');

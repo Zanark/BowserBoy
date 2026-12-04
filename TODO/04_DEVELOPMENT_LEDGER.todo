@@ -14,6 +14,20 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Ten-slot release authorized (132): owner requested push, deploy
+  and monitor. Verified repository/account and main; publish through existing
+  build and19browser-shard workflow. No tag or separate GitHub Release requested.
+- 2026-12-04 / Parked shelves and immediate ten-slot checkpoints (131):
+  Removed active library UI/controller/preload and scene contents while retaining
+  cached ROMs/covers/selections, factories and historical books/tests. GBA keeps
+  legacy manual=Slot1; DS database2 copies the old single checkpoint to manual1
+  without deleting the rolling key. Both consoles have ten manual choices via
+  bottom Save/Load, no confirmation; raw/backup import safeguards remain.
+  All bars default collapsed.69units/syntax/build and12unique focused browser
+  cases pass, including actual two-core checkpoint save/load/reload. Old DS-only
+  CSS hid newly shared actions; fixed after native UI test exposed it. Clearance
+  uses a real test mesh, not restored production clutter. New Verona narration
+  completed. Local only; no commit/push/deploy or aesthetic approval implied.
 - 2026-11-24 / Checked native-save release deployed and hosted-qualified (129/130):
   1acdf01ec83ff104721bba6362cf27f95ca0fc72/Pages45389315872attempt2SUCCESS:
   build, nineteen browser shards and deploy,21successful jobs. Retain attempt1
