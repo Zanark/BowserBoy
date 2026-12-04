@@ -1,0 +1,31 @@
+Status: IN_PROGRESS
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/132
+Milestone: Measure actual deployed GBA/DS performance instead of inferring it from browser animation
+Dependencies: 132_PUBLISH_TEN_CHECKPOINTS.todo
+Purpose: Investigate the owner's reported approximately5FPS DS gameplay on a Windows11 laptop in both Edge and Firefox by adding an independently runnable GitHub performance workflow.
+
+Tasks:
+- Add a separate manual Windows Edge/Firefox workflow targeting the actual public website.
+- Measure native core advancement, distinct LCD frame submissions, GPU completion, frame pacing and stalls at unchanged default rendering quality.
+- Exercise repeated inputs and checkpoint Save/Load, with autosave retained, then measure recovery.
+- Publish public-safe JSON, HTML, native-homebrew screenshots and Actions summaries on success or failure.
+- Validate the harness, publish the workflow, dispatch it and inspect actual measured outcomes.
+
+Acceptance criteria:
+The owner's explicitly selected50FPS minimum applies to uninterrupted native
+gameplay and distinct native frames submitted/GPU-acknowledged by the room.
+A60FPS browser rAF loop alone must not qualify a5FPS emulator. Disruptive
+checkpoint stress is separately labelled; baseline and recovery retain the
+budget. Failed startup/telemetry/GPU/health checks stay failures. Default
+renderer, effects, resolution, autosave and existing Pages gates remain intact.
+No commercial/private ROMs or saves, schedules, runtime rewrite or hardware
+performance claims are authorized by this diagnostic workstream.
+
+Completion evidence:
+Pending implementation qualification and actual hosted workflow receipts.
+
+Completion log:
+2026-12-04: Owner requests a new GitHub stress/FPS pipeline and reports roughly
+5FPS on Windows11, both Edge and Firefox. Owner explicitly selects50FPS as
+the failing floor. This report is not yet independently reproduced on that
+laptop. Windows-hosted CI is not that device; record OS/GPU/browser limits.

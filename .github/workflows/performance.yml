@@ -1,0 +1,62 @@
+name: Hosted gameplay FPS and stress
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds per sustained and stress sample (60-180)
+        type: choice
+        options: ['60', '120', '180']
+        default: '60'
+      device_scale:
+        description: Browser device pixel ratio (default product quality is retained)
+        type: choice
+        options: ['1', '1.25', '1.5', '2']
+        default: '1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-performance
+  cancel-in-progress: false
+
+jobs:
+  performance:
+    name: Windows / ${{ matrix.browser }}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [msedge, firefox]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Playwright Firefox when required
+        if: matrix.browser == 'firefox'
+        run: npx playwright install firefox
+      - name: Check telemetry calculations
+        run: node --test tests/unit/performance-metrics.test.mjs
+      - name: Measure actual deployed GBA and DS
+        run: npm run test:performance
+        env:
+          PERF_BROWSER: ${{ matrix.browser }}
+          PERF_SECONDS: ${{ inputs.seconds }}
+          PERF_DEVICE_SCALE: ${{ inputs.device_scale }}
+          PERF_MIN_FPS: '50'
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: hosted-performance-windows-${{ matrix.browser }}-dpr-${{ inputs.device_scale }}
+          path: |
+            playwright-report/performance
+            test-results/performance
+          if-no-files-found: error
+          retention-days: 7

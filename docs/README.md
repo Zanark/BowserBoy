@@ -17,6 +17,7 @@
 | Saves, recovery and portable backups | [Saving guide](SAVING.md) |
 | Current implementation and boundaries | [Architecture](ARCHITECTURE.md) |
 | Tests, actual deployment and public evidence | [Verification](VERIFICATION.md) |
+| Deployed-site FPS, stress, reports and runner limitations | [Performance workflow](PERFORMANCE.md) |
 | Capture editions, artwork and motion provenance | [Media](MEDIA.md) |
 | NDS development journey and engineering, including shared infrastructure | [Two Screens, One Little Escape](nds-book/README.md), [PDF](nds-book/published/Two-Screens-One-Little-Escape.pdf), [offline reader](nds-book/published/Reading-Edition.html), [review](nds-book/REVIEW.md) |
 | Preserved GBA engineering book | [Building a Little Escape](book/README.md), [PDF](book/published/Building-a-Little-Escape.pdf), [second edition/build](book/editions/2026-11/README.md), [historical review](book/editions/2026-11/REVIEW.md) |
@@ -51,7 +52,7 @@ policy for this repository.
 | `docs/releases/` | Versioned public milestones, package manifests and checksums |
 | `assets/demos/` | Separately authorized media/demo assets, not correctness fixtures or static build inputs |
 | `.agent-context/README.md`, `.agent-context/PUBLIC.md` | Public-safe project handoff; private continuity remains ignored |
-| `.github/` | Nineteen-way gated verification/Pages deployment and manual-only GitHub Releases |
+| `.github/` | Nineteen-way gated Pages deployment, manual Releases and separate manual hosted-performance diagnostics |
 
 Generated/local paths are not additional source editions: `dist/` is the
 rebuildable static preview/deployment output; `node_modules/` is installed

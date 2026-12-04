@@ -14,6 +14,14 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Hosted performance contract (133):
+  Owner reports roughly5FPS DS on Windows11 Edge/Firefox and explicitly
+  chooses50FPS as the failing floor. Add separate manual Windows-browser
+  measurements of actual hosted native frames, distinct room submissions,
+  GPU completion, disruptive checkpoint stress and recovery; retain default
+  quality/autosave and all Pages gates. First five-second Edge smoke reaches
+  actual DS measurement and correctly fails the50FPS scene budget; it is
+  not sustained qualification or reproduction of the owner's5FPS report.
 - 2026-12-04 / Ten-slot publication verified (132):
   437a7029a7802b3b2f0a2a1bcdd12d4f27366c51/
   https://github.com/Zanark/BowserBoy/actions/runs/47304336219 succeeds:

@@ -13,6 +13,7 @@
     "preview": "node scripts/serve.mjs --dist",
     "test": "node --test tests/unit/*.test.mjs",
     "test:browser": "playwright test",
+    "test:performance": "playwright test --config playwright.performance.config.mjs",
     "check": "node scripts/check.mjs"
   },
   "devDependencies": {
