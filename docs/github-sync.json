@@ -14,10 +14,10 @@
       "number": 131,
       "nodeId": "I_kwDOVhqp0s8AAAABlKE-1Q",
       "itemId": "PVTI_lAHOAe2wCs4Bqc7wzhOYTOg",
-      "state": "open",
-      "reason": null,
-      "projectStatus": "In progress",
-      "bodySha256": "5d237325fc39c21c4e1608d5072b7ac5c1b36273554b6a2409ef4e3771631e3a"
+      "state": "closed",
+      "reason": "completed",
+      "projectStatus": "Done",
+      "bodySha256": "314c921964b6363842e84434bbc8172a293103e81af7ac8e7934ea9d8853e6e8"
     }
   ]
 }

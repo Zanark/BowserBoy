@@ -7,6 +7,33 @@ The [engineering book](book/README.md) explains the mechanisms and failure
 lessons. Its source edition and local preview media do not replace this release
 record or constitute fresh execution of historical tests.
 
+## Checked ten-slot checkpoint release, 2026-12-04 (deployed)
+
+Source
+[`437a7029a7802b3b2f0a2a1bcdd12d4f27366c51`](https://github.com/Zanark/BowserBoy/commit/437a7029a7802b3b2f0a2a1bcdd12d4f27366c51)
+passes [Pages47304336219](https://github.com/Zanark/BowserBoy/actions/runs/47304336219):
+build, all nineteen browser shards and deployment,21successful jobs.
+All54actual public files match that exact workflow artifact, including
+`.nojekyll`. Five existing browser cases pass against the actual public site
+in1.8minutes: parked shelves/cache retention and collapsed defaults; DS legacy
+checkpoint migration with separate autosave; ten GBA slots and invalid-slot
+protection; native GBA Save/Load/restart/reload; native DS Slot10
+Save/Load/reload with busy-operation gating. No commercial ROM/save upload.
+
+Each console has ten separate manual slots in addition to its automatic
+checkpoint. Bottom-bar Save/Load opens a slot chooser and acts without a
+confirmation; empty Load slots remain disabled. Existing import confirmations
+and cached games/saves remain protected. The shelf library is parked, not
+silently deleted or preloaded. Historical books retain their edition scope.
+
+[Initial run47302339865](https://github.com/Zanark/BowserBoy/actions/runs/47302339865)
+correctly blocked publication: three old fixtures assumed expanded bars; a
+fourth case exceeded its120second limit during its final screenshot after
+the geometry/input assertions completed. Three explicit fixture expand clicks
+fixed the changed UI precondition; all four cases then passed locally1.2m.
+The successful full workflow retains all assertions, deadlines and render
+settings. Deployment and automated verification are not user visual acceptance.
+
 ## Checked save-import release, 2026-11-24 (deployed)
 
 Release source

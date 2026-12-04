@@ -14,6 +14,13 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Ten-slot publication verified (132):
+  437a7029a7802b3b2f0a2a1bcdd12d4f27366c51/
+  https://github.com/Zanark/BowserBoy/actions/runs/47304336219 succeeds:
+  build,19browser shards and deploy. All54public files match the artifact.
+  Five actual hosted cases pass1.8m, including native GBA/DS checkpoint
+  restore/reload, ten-slot isolation, DS migration and collapsed/parked defaults.
+  User visual approval is separate; no private game/save upload.
 - 2026-12-04 / Publication gate repair (132): Pages47302339865 blocks deploy
   for three collapsed-bar fixture assumptions and one final-screenshot deadline.
   Add explicit console/lighting expand clicks in the three affected fixtures.

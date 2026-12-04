@@ -1,4 +1,4 @@
-Status: IN_PROGRESS
+Status: DONE
 GitHub issue: https://github.com/Zanark/BowserBoy/issues/131
 Milestone: Publish and monitor the ten-slot checkpoint and parked-shelf release
 Dependencies: 131_PARK_SHELVES_TEN_CHECKPOINTS.todo
@@ -19,10 +19,21 @@ bars collapsed. Existing browser saves and import safeguards remain intact.
 Do not equate deployment, live verification or tests with user visual approval.
 
 Completion evidence:
-Pending authorized commit, push, checked deployment and public verification.
-Local feature qualification is recorded separately in workstream131.
+Source437a7029a7802b3b2f0a2a1bcdd12d4f27366c51 deployed successfully:
+https://github.com/Zanark/BowserBoy/actions/runs/47304336219
+All21jobs succeeded: build,19browser shards and deploy.
+All54public files match that exact artifact. Five hosted browser cases pass
+in1.8m against https://zanark.github.io/BowserBoy/, including actual native
+GBA/DS checkpoint saving, restoring and reload; DS legacy migration; ten-slot
+isolation; parked shelves, cache retention and initially collapsed bars.
+Full public scope: docs/VERIFICATION.md. No user visual acceptance inferred.
+Local feature qualification remains separately recorded in workstream131.
 
 Completion log:
+2026-12-04: Corrected-source full workflow and deployment succeed; all54public
+bytes match its artifact. All five focused hosted cases pass. Owner-authorized
+publication complete; no private ROM/save data uploaded. Record final receipts
+as documentation-only follow-up and monitor its automatic workflow separately.
 2026-12-04: All four affected cases pass locally in1.2minutes with the original
 120second per-case limit. Fixture correction changes three explicit UI clicks
 only; production code, assertions, resolution and workflow remain unchanged.
