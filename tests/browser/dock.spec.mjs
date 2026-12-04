@@ -933,6 +933,7 @@ test('axolotl drags in 3D, paints its fall and bounce, cancels and makes console
   await page.mouse.up();
   expect((await axolotlState(page)).position).toEqual(landed.position);
   expect((await axolotlState(page)).on).toBe(true);
+  await page.locator('#lighting-toggle').click();
   await page.locator('#axolotl-open').click();
   await page.locator('#axolotl-home').click();
   expect((await axolotlState(page)).position).toEqual(home);
@@ -978,6 +979,7 @@ test.describe('axolotl touch', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(async () => (await axolotlState(page)).sleeping).toBe(true);
     expect((await axolotlState(page)).on).toBe(true);
+    await page.locator('#lighting-toggle').tap();
     await page.locator('#axolotl-open').tap();
     await page.locator('#axolotl-home').tap();
     await page.locator('#axolotl-move').tap();

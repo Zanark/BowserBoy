@@ -14,6 +14,10 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Publication gate repair (132): Pages47302339865 blocks deploy
+  for three collapsed-bar fixture assumptions and one final-screenshot deadline.
+  Add explicit console/lighting expand clicks in the three affected fixtures.
+  All four cases pass locally1.2m, unchanged limits/assertions/render settings.
 - 2026-12-04 / Ten-slot release authorized (132): owner requested push, deploy
   and monitor. Verified repository/account and main; publish through existing
   build and19browser-shard workflow. No tag or separate GitHub Release requested.

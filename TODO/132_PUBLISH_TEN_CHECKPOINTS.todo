@@ -23,6 +23,16 @@ Pending authorized commit, push, checked deployment and public verification.
 Local feature qualification is recorded separately in workstream131.
 
 Completion log:
+2026-12-04: All four affected cases pass locally in1.2minutes with the original
+120second per-case limit. Fixture correction changes three explicit UI clicks
+only; production code, assertions, resolution and workflow remain unchanged.
+2026-12-04: First Pages run47302339865 blocked deployment correctly: three
+legacy tests attempted actions inside newly collapsed console/lighting bars.
+Their fixtures now explicitly open the corresponding bar; no assertions,
+timeouts or render settings changed. Fourth failure exhausted the unchanged
+120second scene-case budget during its final screenshot; trace shows the
+geometry/input assertions and final room toggle completed. Retain the failure
+and requalify the corrected source through the complete workflow.
 2026-12-04: Owner explicitly requested push, deploy and monitor. Verified main,
 Zanark author/committer and authenticated GitHub identity, canonical repository
 Zanark/BowserBoy with push access. Existing Pages gates remain unchanged.

@@ -143,6 +143,7 @@ test('DS power-on renders its own soft-glass chime and honors mute, cleanup and 
       return start.apply(this, args);
     };
   });
+  await page.locator('#console-toggle').click();
   await page.locator('#select-ds').click();
   await expect(page.locator('#scene')).toHaveAttribute('data-view', 'playing');
   expect(await page.evaluate(() => window.dsStartupWaves)).toEqual([]);
