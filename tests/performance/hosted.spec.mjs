@@ -117,21 +117,6 @@ for (const system of ['ds', 'gba']) {
         shader: window.EJS_emulator.getSettingValue('shader'),
         vsync: window.EJS_emulator.getSettingValue('vsync'),
       }));
-      const nativePng = await frame.evaluate(async () => [...await window.EJS_emulator.gameManager.screenshot()]);
-      await testInfo.attach('original-homebrew-native-start', { body: Buffer.from(nativePng), contentType: 'image/png' });
-      const pixels = await frame.evaluate(async png => {
-        const bitmap = await createImageBitmap(new Blob([new Uint8Array(png)], { type: 'image/png' }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d');
-        context.drawImage(bitmap, 0, 0);
-        const colors = new Set(), data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        for (let i = 0; i < data.length; i += 4) colors.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
-        const result = { width: canvas.width, height: canvas.height, colors: colors.size };
-        bitmap.close();
-        return result;
-      }, nativePng);
-      report.native.initialPixels = pixels;
-      expect([pixels.width, pixels.height]).toEqual(system === 'ds' ? [256, 384] : [240, 160]);
-      expect(pixels.colors, 'Actual native homebrew framebuffer must not be blank').toBeGreaterThan(1);
       await page.waitForTimeout(3000);
       report.phases.steady = summarizeSample(await page.evaluate(sampleGameplay, { system, seconds }), minimumFps);
       await page.evaluate(() => { window.bbaPerformanceStressFinished = false; });
@@ -150,6 +135,33 @@ for (const system of ['ds', 'gba']) {
         sample.violations.map(message => `${phase}: ${message}`));
       violations.push(...report.pageErrors.map(message => `Uncaught page error: ${message}`));
       report.violations = violations;
+      report.native.captureStage = 'after-timing';
+      const nativePng = await frame.evaluate(async () => {
+        let timer;
+        try {
+          const png = await Promise.race([
+            window.EJS_emulator.gameManager.screenshot(),
+            new Promise((_, reject) => {
+              timer = setTimeout(() => reject(new Error('Native framebuffer capture exceeded 30 seconds after timing.')), 30000);
+            }),
+          ]);
+          return [...png];
+        } finally { clearTimeout(timer); }
+      });
+      await testInfo.attach('original-homebrew-native-after-samples', { body: Buffer.from(nativePng), contentType: 'image/png' });
+      const pixels = await frame.evaluate(async png => {
+        const bitmap = await createImageBitmap(new Blob([new Uint8Array(png)], { type: 'image/png' }));
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const colors = new Set(), data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        for (let i = 0; i < data.length; i += 4) colors.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+        const result = { width: canvas.width, height: canvas.height, colors: colors.size };
+        bitmap.close();
+        return result;
+      }, nativePng);
+      report.native.afterSamplesPixels = pixels;
+      expect([pixels.width, pixels.height]).toEqual(system === 'ds' ? [256, 384] : [240, 160]);
+      expect(pixels.colors, 'Actual native homebrew framebuffer must not be blank').toBeGreaterThan(1);
       expect(violations, `${system.toUpperCase()} gameplay must meet the real ${minimumFps} FPS budget`).toEqual([]);
       report.status = 'passed';
     } catch (error) {

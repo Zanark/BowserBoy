@@ -14,6 +14,12 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-04 / Evidence capture must not starve FPS sampling (133):
+  7ac78a6/47325954680launches Linux Firefox and boots both native demos, but
+  their screenshot callback never resolves and consumes both510s deadlines.
+  Move the same required framebuffer proof after timing and bound callback
+  to30s; preserve actual measurements and explicit failure. No assertion,
+  50FPS floor or graphics downgrade. Pages47325773973passes all21jobs.
 - 2026-12-04 / Mixed-runner container ownership (133):
   0136196/Pages47323587070passes all21jobs and deploys. Performance47323642843
   measures both Edge consoles; DS7.50native/0.16roomFPS on SwiftShader.

@@ -59,3 +59,11 @@ step only. Do not disable sandbox/WebGL or change product quality.
 Unchanged Pages47323587070SUCCEEDS(all21jobs). Both initial performance ZIPs
 were archived locally with verified GitHub SHA256/CRC, then only those two
 remote artifacts removed; first-run artifact count0 verified.
+2026-12-04: HOME-corrected7ac78a6/47325954680boots both Firefox demos on
+llvmpipe, but screenshot()never resolves; both hit510s before FPS sampling.
+Move framebuffer proof after measurements and bound its callback to30s.
+Proof is still required to pass; retain all50FPS/health checks and completed
+measurements on capture failure. No runtime or graphics changes. Edge again
+completes both consoles; DS7.32native/0.16roomFPS steady. Actual artifact0.
+Unchanged Pages47325773973SUCCEEDS(all21jobs). Reporting fix qualification
+pending; do not claim Firefox FPS from the timed-out screenshot run.

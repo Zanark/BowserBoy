@@ -36,15 +36,20 @@ Each console has its own disposable browser context and original built-in
 homebrew: Twin Lab for DS and Pixel Lab for GBA. No commercial games, BIOS,
 personal saves or existing browser profile are uploaded.
 
-1. Boot the actual hosted demo and verify the native framebuffer has the
-   expected dimensions and nonblank pixels. Attach that original-homebrew
-   screenshot outside the timing window.
+1. Boot the actual hosted demo and record native API/settings plus the
+   browser, renderer and hosted-source identities.
 2. Warm up for three seconds, then sample uninterrupted default gameplay.
 3. Sustain alternating directional input, repeatedly save/load Slot 10, and
    leave the real autosave timer enabled. Measure the complete stress loop,
    including its final operation rather than stopping the clock early.
 4. Close transient controls, warm up for three seconds and measure recovery
    for half the requested duration.
+
+After the timing windows, capture the original-homebrew native PNG with a
+30-second deadline and verify expected dimensions/nonblank pixels. This proof
+is still required for a passing test, but a stalled screenshot callback must
+not prevent collecting FPS first. Capture failure remains a failure, with any
+completed measurements preserved in the JSON receipt.
 
 The uninterrupted and recovery windows must meet all three 50 FPS floors:
 
@@ -175,6 +180,20 @@ The independent unchanged Pages run
 [47323587070](https://github.com/Zanark/BowserBoy/actions/runs/47323587070)
 **passes all 21 jobs**, including all nineteen browser shards and deployment.
 No application-source performance fix is included.
+
+The HOME-corrected run
+[47325954680](https://github.com/Zanark/BowserBoy/actions/runs/47325954680)
+does launch Firefox, boot both native demos and identify llvmpipe. However,
+its native screenshot callback never returns; both tests spend their entire
+510-second deadline before any FPS window. Those are **not Firefox FPS
+results**. The harness now performs framebuffer proof after measurements,
+with the explicit 30-second capture deadline above. It does not skip proof
+to pass, lower the 50 FPS floor or change runtime/browser quality settings.
+That reporting correction still requires actual hosted qualification.
+Windows Edge completes both consoles again (DS steady native 7.32 FPS,
+room/GPU 0.16/s), and the unchanged Pages run
+[47325773973](https://github.com/Zanark/BowserBoy/actions/runs/47325773973)
+passes all 21 jobs and deploys.
 
 ## Reproduce locally against the deployed site
 
