@@ -151,7 +151,30 @@ The independent Pages run
 [47314519227](https://github.com/Zanark/BowserBoy/actions/runs/47314519227)
 failed the existing raw-save reload test's 120-second deadline in shard 15,
 so deployment was skipped. No production source changed; the last verified
-successful deployment remains run 47306238120.
+successful deployment at that point was run 47306238120. The initial
+performance run's two artifacts were subsequently archived locally, checked
+against GitHub's SHA-256 digests and ZIP CRCs, and removed from remote storage.
+
+## Mixed-runner qualification
+
+[Run 47323642843](https://github.com/Zanark/BowserBoy/actions/runs/47323642843)
+uses `01361964e87c73bb1fec1a562349a6b82a5f726c`. Edge completes both
+consoles: DS steady native 7.50 FPS and room/GPU 0.16/s, recovery native
+7.56 FPS and room/GPU 0.16/s on SwiftShader. These remain real budget
+failures, not a harness success or identification of the laptop bottleneck.
+
+Linux Firefox failed before entering the tests: GitHub's container executes
+as root but supplies `/github/home` owned by `pwuser`. Playwright reports
+that Firefox cannot launch with that ownership mismatch and explicitly
+recommends `HOME=/root`. The benchmark step now sets that container-owned
+home, without changing browser security flags, renderer settings or quality.
+Its actual hosted qualification is pending; do not report Firefox FPS from
+this failed launch.
+
+The independent unchanged Pages run
+[47323587070](https://github.com/Zanark/BowserBoy/actions/runs/47323587070)
+**passes all 21 jobs**, including all nineteen browser shards and deployment.
+No application-source performance fix is included.
 
 ## Reproduce locally against the deployed site
 

@@ -51,3 +51,11 @@ organization-only budget API; no billing setting changed.
 setting, continue developing the workflow without extra costs, and configure
 that setting later. Continue with free standard public runners, no storage/
 cache uploads or paid services; retain the unverified-account limitation.
+2026-12-04: Published0136196and ran47323642843. Edge completes both consoles,
+DS native7.50/room0.16 steady on SwiftShader, failing50FPS. Linux Firefox
+fails before tests: root process with pwuser-owned/github/home. Apply the
+exact Playwright diagnostic recommendationHOME=/root to the Linux benchmark
+step only. Do not disable sandbox/WebGL or change product quality.
+Unchanged Pages47323587070SUCCEEDS(all21jobs). Both initial performance ZIPs
+were archived locally with verified GitHub SHA256/CRC, then only those two
+remote artifacts removed; first-run artifact count0 verified.

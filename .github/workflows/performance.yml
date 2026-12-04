@@ -67,6 +67,7 @@ jobs:
       - name: Measure actual deployed GBA and DS
         run: xvfb-run -a --server-args="-screen 0 3200x2400x24" npm run test:performance -- --headed
         env:
+          HOME: /root
           PERF_BROWSER: firefox
           PERF_SECONDS: ${{ inputs.seconds }}
           PERF_DEVICE_SCALE: ${{ inputs.device_scale }}
