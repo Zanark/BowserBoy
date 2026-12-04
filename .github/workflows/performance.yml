@@ -22,14 +22,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  performance:
-    name: Windows / ${{ matrix.browser }}
+  edge:
+    name: Windows / Edge
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [msedge, firefox]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -37,26 +34,40 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
-      - name: Install pinned Playwright Firefox when required
-        if: matrix.browser == 'firefox'
-        run: npx playwright install firefox
       - name: Check telemetry calculations
         run: node --test tests/unit/performance-metrics.test.mjs
       - name: Measure actual deployed GBA and DS
         run: npm run test:performance
         env:
-          PERF_BROWSER: ${{ matrix.browser }}
+          PERF_BROWSER: msedge
           PERF_SECONDS: ${{ inputs.seconds }}
           PERF_DEVICE_SCALE: ${{ inputs.device_scale }}
           PERF_MIN_FPS: '50'
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
+  firefox:
+    name: Linux / Firefox (headed, Xvfb)
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      options: --init --shm-size=1g
+    steps:
+      - uses: actions/checkout@v7.0.1
         with:
-          name: hosted-performance-windows-${{ matrix.browser }}-dpr-${{ inputs.device_scale }}
-          path: |
-            playwright-report/performance
-            test-results/performance
-          if-no-files-found: error
-          retention-days: 7
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Check telemetry calculations
+        run: node --test tests/unit/performance-metrics.test.mjs
+      - name: Measure actual deployed GBA and DS
+        run: xvfb-run -a --server-args="-screen 0 3200x2400x24" npm run test:performance -- --headed
+        env:
+          PERF_BROWSER: firefox
+          PERF_SECONDS: ${{ inputs.seconds }}
+          PERF_DEVICE_SCALE: ${{ inputs.device_scale }}
+          PERF_MIN_FPS: '50'

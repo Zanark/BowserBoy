@@ -19,12 +19,14 @@ This tests the application's normal renderer at that browser/device scale,
 not a hidden low-quality mode. The normal application pixel-ratio policy,
 lighting, effects, native shaders and autosave are unchanged.
 
-Two independent Windows Server 2025 runner jobs test Microsoft Edge and
-Playwright's pinned Firefox. Neither job cancels the other on failure.
+Two independent standard hosted jobs test Windows Server 2025 Microsoft Edge
+and Linux Firefox in the pinned Playwright container, headed under Xvfb.
+Neither job cancels the other on failure.
 The installed runner Edge is versioned in the receipt; Firefox is the
 Playwright build, not a claim about the user's installed Firefox version.
-Windows Server, a hosted/software GPU, headless mode and an otherwise idle
-runner are **not Windows 11 laptop hardware qualification**. Inspect the
+Windows Server, Linux, hosted/software GPUs, headless Edge, a virtual Firefox
+display and otherwise idle runners are **not Windows 11 laptop hardware
+qualification**. Linux Firefox does not qualify Windows Firefox. Inspect the
 actual browser version, OS, CPU, GPU renderer, viewport and drawing-buffer
 dimensions in each receipt.
 
@@ -83,10 +85,13 @@ nonzero observation overhead still belongs in interpretation.
 
 ## Reports and failures
 
-Each job writes a compact Actions summary and always uploads a seven-day
-artifact with the Playwright HTML report, JSON results and available native
-or failure screenshots. The `performance` attachment is the per-console JSON
-receipt, including actual measurements and any incomplete/failed stage.
+Once a console test starts, it writes a compact Actions summary and a complete
+single-line JSON receipt prefixed `BOWSERBOY_PERFORMANCE_JSON` in the job log,
+including actual measurements and any incomplete/failed stage. Setup or shared
+fixture failures can precede this receipt; inspect Actions/Playwright logs.
+HTML, JSON and screenshots are generated on the disposable runner but **never
+uploaded as artifacts**. Download the job logs for persistent CI evidence;
+HTML/screenshots remain available when reproducing locally.
 Startup, telemetry or unsupported GPU failures are failures, not zero-FPS
 successes. A real budget failure is a useful diagnostic result; do not lower
 the budget, retry away a failure or weaken the application to get a green run.
@@ -103,6 +108,50 @@ points toward the room/display path. Neither alone proves a particular
 method is the bottleneck. Compare wall-time samples and stalls, then
 reproduce on the real device and game. Lightweight original demos cannot
 qualify demanding commercial DS games.
+
+## Zero-charge constraint
+
+The owner requires website and pipeline work to incur no charges. This
+supersedes the initial seven-day report upload and later proposed opt-in.
+This workflow uses only standard public-repository runners, disables Node
+package-manager caching, uploads no artifacts and has no recurring schedule,
+paid service, larger runner or paid GPU. Jobs run only on public-repository
+`main`; they skip if repository visibility or ref does not meet that condition.
+GitHub documents standard public runner compute as free and job logs/summaries
+as excluded from artifact storage:
+<https://docs.github.com/en/billing/concepts/product-billing/github-actions>.
+
+Do not treat this configuration as proof of the account's billing controls
+or a promise about unrelated account usage. Existing Pages workflows have
+their own caches, failure artifacts and deployment artifact. Preserve the
+release gates. The owner explicitly deferred the account-level zero-dollar
+budget and directed development to continue without adding chargeable services.
+An account-level hard cap, when configured, must enable **Stop usage when
+budget limit is reached**, not alerts alone. The personal account's settings
+have not been verified; the documented budget REST endpoints cover
+organizations, not this personal account. No account-wide billing setting
+was changed, and this work does not certify unrelated account storage/spend.
+<https://docs.github.com/en/billing/how-tos/set-up-budgets>.
+
+## First hosted run
+
+[Run 47314543584](https://github.com/Zanark/BowserBoy/actions/runs/47314543584)
+used harness `0dd113803ded42626436209188008e0b03b60c3b`, 60-second samples
+and DPR 1. Windows Edge used SwiftShader: DS steady native 10.61 FPS,
+distinct submissions/GPU acknowledgements 0.18/s; recovery 10.75 FPS and
+0.19/s. GBA steady native 7.25 FPS and display 0.11/s. Both correctly fail
+the unchanged 50 FPS budget; these software-GPU results do not reproduce the
+owner's exact laptop conditions or identify the root cause.
+
+Windows Firefox could not create WebGL2
+(`AllowWebgl2:false restricts context creation on this system`). Both tests
+failed startup and measured no FPS. The owner approved the Linux Firefox
+alternative; its actual hosted qualification is pending.
+The independent Pages run
+[47314519227](https://github.com/Zanark/BowserBoy/actions/runs/47314519227)
+failed the existing raw-save reload test's 120-second deadline in shard 15,
+so deployment was skipped. No production source changed; the last verified
+successful deployment remains run 47306238120.
 
 ## Reproduce locally against the deployed site
 

@@ -5,10 +5,10 @@ Dependencies: 132_PUBLISH_TEN_CHECKPOINTS.todo
 Purpose: Investigate the owner's reported approximately5FPS DS gameplay on a Windows11 laptop in both Edge and Firefox by adding an independently runnable GitHub performance workflow.
 
 Tasks:
-- Add a separate manual Windows Edge/Firefox workflow targeting the actual public website.
+- Add a separate manual Windows Edge/Linux Firefox workflow targeting the actual public website.
 - Measure native core advancement, distinct LCD frame submissions, GPU completion, frame pacing and stalls at unchanged default rendering quality.
 - Exercise repeated inputs and checkpoint Save/Load, with autosave retained, then measure recovery.
-- Publish public-safe JSON, HTML, native-homebrew screenshots and Actions summaries on success or failure.
+- Preserve public-safe full JSON in job logs and Actions summaries, with no uploaded artifacts or cache writes.
 - Validate the harness, publish the workflow, dispatch it and inspect actual measured outcomes.
 
 Acceptance criteria:
@@ -20,12 +20,34 @@ budget. Failed startup/telemetry/GPU/health checks stay failures. Default
 renderer, effects, resolution, autosave and existing Pages gates remain intact.
 No commercial/private ROMs or saves, schedules, runtime rewrite or hardware
 performance claims are authorized by this diagnostic workstream.
+ZERO CHARGES is mandatory. Standard runners in public repositories only;
+no artifacts/caches or paid opt-in. Preserve existing Pages gates. Owner
+explicitly defers the account-level hard cap and directs continued development
+without chargeable services; do not claim account billing was verified.
 
 Completion evidence:
-Pending implementation qualification and actual hosted workflow receipts.
+Published first implementation0dd113803ded42626436209188008e0b03b60c3b.
+https://github.com/Zanark/BowserBoy/actions/runs/47314543584:
+Windows Edge completes steady/checkpoint-stress/recovery for both consoles,
+correctly failing50FPS on SwiftShader. DS native10.61/display0.18 steady;
+native10.75/display0.19 recovery. Windows Firefox lacks WebGL2 and measures
+no FPS. Owner approves Windows Edge/Linux Firefox; local correction pending
+hosted qualification; no account billing hard cap verified.
+Pages47314519227fails existing raw-save reload120s deadline/shard15;
+deploy skipped. No production-source or quality change.
 
 Completion log:
 2026-12-04: Owner requests a new GitHub stress/FPS pipeline and reports roughly
 5FPS on Windows11, both Edge and Firefox. Owner explicitly selects50FPS as
 the failing floor. This report is not yet independently reproduced on that
 laptop. Windows-hosted CI is not that device; record OS/GPU/browser limits.
+2026-12-04: Owner selects logs/summaries by default, then strengthens this to
+mandatory ZERO CHARGES for website/pipeline work. Remove all performance
+artifact uploads (not optional), explicitly disable Node cache writes and
+guard public main. Do not trigger another run/push while billing is unresolved.
+Personal-account billing hard-stop cannot be verified through the documented
+organization-only budget API; no billing setting changed.
+2026-12-04: Owner explicitly says to defer the account-level zero-dollar
+setting, continue developing the workflow without extra costs, and configure
+that setting later. Continue with free standard public runners, no storage/
+cache uploads or paid services; retain the unverified-account limitation.

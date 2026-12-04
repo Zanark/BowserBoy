@@ -83,10 +83,11 @@ for (const system of ['ds', 'gba']) {
       harnessCommit: process.env.GITHUB_SHA ?? null, hostedFiles,
       host: { platform: os.platform(), release: os.release(), cpu: os.cpus()[0].model,
         logicalCpus: os.cpus().length, ramBytes: os.totalmem(), runnerImage: process.env.ImageOS ?? null },
-      browser: { name: process.env.PERF_BROWSER || 'msedge', version: browser.version() },
+      browser: { name: process.env.PERF_BROWSER || 'msedge', version: browser.version(),
+        headless: testInfo.project.use.headless ?? true },
       phases: {}, stressActions: [], pageErrors: [], consoleErrors: [], status: 'incomplete',
       limitations: [
-        'GitHub Windows runners are not the reported Windows 11 laptop; inspect GPU/OS/browser metadata.',
+        'Hosted Windows/Linux runners are not the reported Windows 11 laptop; inspect GPU/OS/browser metadata.',
         'Original lightweight homebrew only; not qualification of a commercial game.',
         'Submission/fence telemetry is not physical monitor scan-out or proof of every in-game animation changing.',
         'JS/WASM heap snapshots exclude GPU allocations and are not a memory-leak verdict.',
@@ -156,6 +157,7 @@ for (const system of ['ds', 'gba']) {
       report.error = error.message;
       throw error;
     } finally {
+      console.log(`BOWSERBOY_PERFORMANCE_JSON ${JSON.stringify(report)}`);
       await testInfo.attach('performance', { body: JSON.stringify(report, null, 2), contentType: 'application/json' });
       if (process.env.GITHUB_STEP_SUMMARY) {
         const rows = Object.entries(report.phases).map(([name, value]) =>
@@ -166,7 +168,9 @@ for (const system of ['ds', 'gba']) {
           '|---|---:|---:|---:|---:|---:|---|\n' + rows.join('\n') +
           `\n\nGPU: ${report.environment?.gpu ?? 'startup incomplete'}. ` +
           `Original homebrew; hosted bytes fingerprinted separately from harness commit. ` +
-          `Windows runner != Windows 11 laptop. See attached JSON/HTML for errors, workload and limitations.\n`);
+          `Host: ${report.host.platform}; browser: ${report.browser.name} ${report.browser.version}; ` +
+          `headless: ${report.browser.headless}. Hosted runner != Windows 11 laptop. ` +
+          `Full JSON receipt: BOWSERBOY_PERFORMANCE_JSON in the job log; no artifact upload.\n`);
       }
     }
   });
