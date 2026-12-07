@@ -45,6 +45,12 @@ Aggregate host load88% was observed after timing, not throughout it; cause
 remains unproven. Do not reuse the December4 pass as a current qualification.
 Hosted software-GPU failures from133 and actual owner-game/device qualification
 remain unresolved; keep In progress and all50FPS gates unchanged.
+Later5sDPR1 diagnostic: DS42.65nativeFPS normal versus45.48 with room
+stopped. The latter is isolation only, never a workaround. Profile dominated
+by unnamed nativeWasm functions, not a demonstrated host-load cause. Actual
+pinned core options expose interpreter-only CPU, default1core/0frameskip/
+256x192; do not invent JIT availability. Separate normal-only5ssample41.15FPS.
+Short/profiled samples are not sustained qualification or a fix.
 
 Completion log:
 2026-12-04: Owner directs "HEY FIX THE GBA AND DS PERFORMANCE ON PRIORITY".

@@ -1,15 +1,16 @@
 import { expect } from '@playwright/test';
 
-export const expectSceneView = async (page, mode) => {
+export const reportSceneFailure = async ({ page }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus || page.isClosed()) return;
   try {
-    await expect(page.locator('#scene')).toHaveAttribute('data-view', mode);
-  } catch (error) {
     const state = await page.evaluate(async () => {
       const { view } = await import('./src/app.js');
+      if (!view) return { sceneReady: false };
       const now = performance.now(), gl = view.renderer.getContext();
       const transition = view.transition;
       return {
         now, mode: view.mode, actual: view.host.dataset.view,
+        autosave: document.getElementById('autosave-toggle')?.getAttribute('aria-pressed'),
         transition: transition && {
           started: transition.started, elapsed: transition.elapsed,
           lastPaint: transition.lastPaint, duration: transition.duration,
@@ -27,8 +28,12 @@ export const expectSceneView = async (page, mode) => {
         visibility: document.visibilityState,
       };
     });
-    console.error('Scene transition failure:', JSON.stringify(state));
-    throw error;
+    console.error('Failed-test scene state:', JSON.stringify(state));
+    await testInfo.attach('failed-scene-state', {
+      body: JSON.stringify(state), contentType: 'application/json',
+    });
+  } catch (error) {
+    console.error('Failed-test scene diagnostics unavailable:', error.message);
   }
 };
 

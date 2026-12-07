@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { createDemoRom } from '../../scripts/demo-rom.mjs';
-import { powerOn, demoReady, nativeFrame, waitForDesk, expectSceneView } from './pixel-lab.mjs';
+import { powerOn, demoReady, nativeFrame, waitForDesk, reportSceneFailure } from './pixel-lab.mjs';
+
+test.afterEach(reportSceneFailure);
 
 const runtime = page => page.frames().find(frame => frame.url().endsWith('player.html'));
 const ready = async (page, { expandDock = true } = {}) => {
@@ -1356,7 +1358,7 @@ test('quick actions reach real core speed and retain the live LCD through screen
     await page.evaluate(() => delete document.getElementById('screen-focus').requestFullscreen);
   }
   await page.locator('#put-down').click();
-  await expectSceneView(page, 'table');
+  await expect(page.locator('#scene')).toHaveAttribute('data-view', 'table');
   await page.locator('#quick-screen-fullscreen').click();
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('screen-focus');
   await expect(page.locator('#screen-focus-canvas')).toBeFocused();

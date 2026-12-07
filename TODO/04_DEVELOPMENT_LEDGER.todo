@@ -14,6 +14,16 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Failure capture follows the suite, not yesterday's failing cases:
+  d86fcd1/Pages47843760716 passes all three previous failures but fails
+  held-Space Inspect and invalid-import autosave setup; deploy skipped.
+  Capture failure-only scene state/log/JSON across all dock/scene/player
+  cases, retaining original failures/assertions/timeouts. Invalid-import
+  fixture sets autosave off before native boot; both latest cases pass
+  locally and generalized attachment probe passes. No runtime fix inferred.
+  DS5sDPR1 control42.65nativeFPS normal/45.48 room-stopped; nativeWasm
+  dominates sampled CPU. Actual pinned CPU option is interpreter-only.
+  Isolation/profiling/short samples are not performance qualification.
 - 2026-12-07 / Hosted transition diagnosis (136):
   Corrective e0218dd passes build/17shards in Pages47836889916, but three
   native scene transitions fail and deploy is skipped. All prior seven

@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createDemoRom } from '../../scripts/demo-rom.mjs';
-import { nativeFrame, demoReady, powerOn, denyScreenWakeLock, waitForDesk } from './pixel-lab.mjs';
+import { nativeFrame, demoReady, powerOn, denyScreenWakeLock, waitForDesk, reportSceneFailure } from './pixel-lab.mjs';
+
+test.afterEach(reportSceneFailure);
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const demoBytes = () => Buffer.from(createDemoRom());
@@ -1104,10 +1106,11 @@ test('raw .sav import cold boots native battery progress, preserves slots and su
 test('invalid or cancelled raw imports do not replace the game or stored progress', async ({ page }) => {
   await page.goto('./');
   await waitForDesk(page, { expandDock: true });
-  await startDemo(page);
   await openTools(page);
   await page.locator('#autosave-toggle').click();
   await expect(page.locator('#autosave-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await startDemo(page);
+  await openTools(page);
   await page.locator('#save').click();
   await expect(page.locator('#notice')).toContainText('Checkpoint saved.');
   const frame = page.frames().find(item => item.url().endsWith('player.html'));

@@ -53,6 +53,14 @@ identity checks but exceeds120s overall. Use960x720 for initial native setup
 only, retaining every explicit fullscreen viewport/assertion and120s budget.
 Adjusted dock case passes locally in1.8minutes; both diagnostic-wrapped
 lighting cases pass. No production correction or hosted result inferred.
+Diagnostic d86fcd1 pushed; Pages47843760716 passes all three former failures
+but fails held-Space Inspect transition and invalid-import autosave setup.
+Deploy SKIPPED. Generalize failure-state log/JSON attachment to failure-only
+hooks in dock/scene/player suites; original assertions/timeouts unchanged.
+Invalid-import setup disables autosave before native startup, preserving its
+original disabled state/live-runtime/exact storage checks without the unrelated
+periodic-save window. Both latest failed cases pass locally; attachment probe
+passes. No production transition fix or live result inferred.
 
 Completion log:
 2026-12-07: Owner explicitly requests push, deployment, monitoring and proof

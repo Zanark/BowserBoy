@@ -396,6 +396,25 @@ This fixture adjustment is not an application resolution change.
 The adjusted dock case passes locally with every original assertion and
 viewport retained; both diagnostic-wrapped lighting cases also pass.
 
+Diagnostic source `d86fcd156766db7c77bd1f55582c60fabe6497cd` was pushed.
+[Pages 47843760716](https://github.com/Zanark/BowserBoy/actions/runs/47843760716)
+passes all three previously failing cases, but fails two different cases:
+held-Space cancellation remains `moving` on entering Inspect, and invalid/raw
+import setup leaves autosave `true` after the requested toggle. Deployment
+is **skipped**. Thus the transitions are not established as corrected; a
+local or later hosted pass cannot erase the earlier failures.
+
+Failure-state reporting now runs in the dock, scene and player suites'
+failure-only teardown hooks, rather than wrapping only three assertions.
+It retains the original failure and emits both a concise log and JSON
+attachment; unavailable diagnostics are explicitly reported. All original
+assertions and timeouts remain unchanged. The invalid-import fixture now
+turns autosave off before native startup, retaining the same off-state,
+live-runtime and exact stored-progress checks while excluding the unrelated
+periodic-save window from setup. Both latest failing cases pass locally;
+an owned-browser probe verifies the generalized diagnostic attachment.
+These are fixture/observability changes, not a production transition fix.
+
 A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
 not pass all performance gates**:
 
@@ -412,6 +431,18 @@ run; it was not sampled throughout the windows and does not prove a cause.
 Do not replace these failures with the earlier successful receipts, attribute
 the regression to one code change without the control, or claim a clean idle
 host. Keep the 50 FPS requirement and broader performance work open.
+
+A later five-second DPR 1 diagnostic observes DS 42.65 native FPS with the
+normal room and 45.48 with the room animation stopped. Stopping the room is
+an isolation control only, never a production workaround. CPU profiling
+samples are dominated by unnamed native WebAssembly functions; this does not
+identify their internal responsibilities or prove a host-load cause.
+Actual pinned core options report `desmume_cpu_mode` with **interpreter only**,
+one core by default, zero frameskip and 256x192 internal resolution.
+Do not invent an available JIT option or change CPU, graphics or frameskip
+settings on that basis. A separate normal-only five-second sample is 41.15 FPS.
+These short, profiled/non-profiled samples are not paired sustained
+qualifications, a demonstrated fix, or owner-device/game acceptance.
 
 ## Reproduce locally against the deployed site
 
