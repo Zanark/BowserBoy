@@ -18,6 +18,19 @@ or weakened release gate. Report actual before/after results and limitations.
 The separate five-second notification workstream135 is now locally complete.
 
 Completion evidence:
+CURRENT LIVE QUALIFICATION, without erasing earlier failures:
+262bcc4/Pages47857834694 deployed through all19shards;55/55actualpublic
+bytes and7actualHTTPS UI/native cases pass. Same normal-quality original
+demos pass60ssteady/60sdisruptivestress/30srecovery at DPR1and2 on
+Edge158/Radeon780M/D3D11/1440x900. DSsteady/recovery native59.84/59.41
+and56.75/55.13; GBA60.28/60.32and60.29/60.27. Distinct/GPU stages also
+clear50FPS steady/recovery. DPR2really2880x1800, no quality/autosave reduction.
+First GBA DPR2 stress attempt fails LoadSlot10 chooser interaction after
+48completed cycles and passing steady60.26FPS; diagnostic repeat passes
+unchanged. Do not claim causal fix or hide the failed attempt. Keep open
+for this intermittent stress behavior, softwareGPU and owner-game/device
+qualification; original-demo success does not establish those outcomes.
+
 Initial local Edge/AMD Radeon780M/DPR1 five-second diagnostic: original
 GBA60.45 native FPS; DS38.05 with room active versus52.21 with room stopped.
 The latter is an isolation experiment, NOT an acceptable production workaround.

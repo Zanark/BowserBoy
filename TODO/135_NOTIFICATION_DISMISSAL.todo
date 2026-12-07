@@ -1,4 +1,4 @@
-Status: DONE locally; publication remains separate
+Status: DONE public
 GitHub issue: https://github.com/Zanark/BowserBoy/issues/134
 Milestone: Dismiss transient popup notifications after five seconds
 Dependencies: 134_EMULATOR_PERFORMANCE.todo (local performance milestone qualified)
@@ -16,6 +16,12 @@ An older timeout must not dismiss its replacement. Manual dismissal remains
 immediate. No emulator/save/timing setting or paid service changes.
 
 Completion evidence:
+December7 actual public delivery supersedes earlier local-only statements:
+262bcc4/Pages47857834694 passes build/all19shards/deploy;55/55public
+payload bytes match. Both notice expiry/replacement/manual-dismissal cases
+pass on actualHTTPS as part of7case release verification. No owner approval
+or universal device qualification inferred. See136 and docs/PERFORMANCE.md.
+
 Shared notice() owns one resettable 5000ms timer; manual dismissal cancels it.
 Persistent inline status and emulator/save/rendering settings are unchanged.
 December4 syntax/build and all four selected browser cases pass (45.0s):

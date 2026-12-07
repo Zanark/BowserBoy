@@ -1,8 +1,8 @@
 BowserBOY workstreams
 ====================
-136_CHECKED_PERFORMANCE_RELEASE.todo - IN_PROGRESS:65b416c pushed; Pages47822094618 failed/deploy skipped; correct regressions before actual public verification.
-135_NOTIFICATION_DISMISSAL.todo - DONE locally: five-second transient popup lifetime, fresh replacement deadline and immediate manual dismissal; not deployed.
-134_EMULATOR_PERFORMANCE.todo - IN_PROGRESS: December4 local passes retained; fresh December7 DS~35FPS fails50FPS while GBA passes; delivery/game/device acceptance remains separate.
+136_CHECKED_PERFORMANCE_RELEASE.todo - DONE:262bcc4/Pages47857834694 succeeds;55public byte matches,7actualHTTPS cases and four sustained DPR1/2 original-demo qualifications. Preserve first GBA DPR2 stress failure.
+135_NOTIFICATION_DISMISSAL.todo - DONE public: five-second transient lifetime, replacement deadline and manual dismissal verified on actual HTTPS.
+134_EMULATOR_PERFORMANCE.todo - IN_PROGRESS: actual public original demos pass50FPS steady/recovery DPR1/2; intermittent checkpoint stress, software-GPU and owner-game/device qualification remain open.
 130_CHECKED_SAVE_RELEASE.todo - DONE:1acdf01/Pages45389315872attempt2deploys through all nineteen shards;54public byte matches and three hosted native-save cases pass.
 129_NATIVE_GBA_SAVE_IMPORT.todo - DONE: raw GBA .sav import, battery-only restart and checkpoint preservation; checked deployment and hosted verification through130.
 128_SUPPLIED_DEMO_GIFS.todo - DONE: two supplied30second demos below shared-desk caption; old GIFs preserved; owner authorized media-only publication.

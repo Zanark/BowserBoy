@@ -14,6 +14,16 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Actual public delivery verified (136):
+  262bcc4/Pages47857834694 build/all19shards/deploy succeed. ActualHTTPS55/55
+  payload bytes match;7notice/native/mobile/storage cases pass. Sustained
+  originaldemo DPR1and2 passes unchanged50FPS native/distinct/GPU steady/
+  recovery: DS59.84/59.41and56.75/55.13native; GBA60.28/60.32and60.29/60.27.
+  Normal quality/autosave, true2880x1800DPR2, nativePNG/health proof.
+  Preserve firstGBA2LoadSlot10stressfailure:48cycles, no complete recovery;
+  instrumented same-interaction repeat passes with no production change,
+  not a causal fix.136deliveryDONE;134remains open for intermittent stress,
+  softwareGPU and actualowner-game/device acceptance. No paid resource added.
 - 2026-12-07 / Bound nonvisual storage fixture setup (136):
   dc593ef/Pages47854117563 passes build/18browser shards and prior input
   failures; power-off storage test gets native command timeout before storage

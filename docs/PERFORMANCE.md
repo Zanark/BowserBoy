@@ -464,6 +464,46 @@ this is fixture-cost containment, not a production performance correction or
 causal proof. Application rendering, saves and full-size/performance gates
 remain unchanged. A new complete hosted gate is required.
 
+### Actual public delivery: December 7
+
+Source `262bcc4d0254578daebb84724d15086b9e425fb6` passes build, all nineteen
+browser shards and deployment in [Pages47857834694](https://github.com/Zanark/BowserBoy/actions/runs/47857834694).
+All 55 actual HTTPS payloads match exact committed/generated release bytes.
+Seven actual-public-site cases pass: GBA/DS short-input/cancellation regressions,
+DS phone controls, mobile GBA inspection/gameplay, both five-second notice
+cases and power-off storage-failure recovery.
+
+Actual `https://zanark.github.io/BowserBoy/` measurements use Edge158,
+Radeon780M/D3D11, 1440x900, normal graphics and autosave. Each qualification
+includes 60-second steady gameplay, approximately 60 seconds of disruptive
+input/checkpoint stress, 30-second recovery and required native framebuffer
+proof. DPR2 really uses a 2880x1800 drawing buffer.
+
+| Console / DPR | Steady native / distinct / GPU FPS | Recovery native / distinct / GPU FPS |
+|---|---|---|
+| DS / 1 | 59.84 / 58.92 / 58.91 | 59.41 / 57.74 / 57.71 |
+| GBA / 1 | 60.28 / 60.18 / 60.16 | 60.32 / 60.15 / 60.08 |
+| DS / 2 | 56.75 / 56.70 / 56.70 | 55.13 / 54.50 / 54.47 |
+| GBA / 2, instrumented repeat | 60.29 / 60.02 / 60.00 | 60.27 / 59.27 / 59.27 |
+
+All three unchanged 50-FPS floors pass in steady/recovery. Stress deliberately
+opens checkpoint dialogs and replaces runtime state; it is not continuous
+50-FPS proof. DS DPR2 stress measures 46.23 native / 38.10 distinct / 38.19
+GPU FPS; it is not relabelled as a 50-FPS pass.
+
+**Preserved failure:** the first GBA DPR2 attempt passes steady
+60.26 / 59.86 / 59.86, then fails after 48 completed stress cycles because
+the Slot10 chooser is not visible after Load. No recovery or native proof is
+claimed for that attempt. A bounded diagnostic repeat records pointer/click,
+disabled-state and chooser-open events while retaining the same interactions,
+deadlines and FPS floors; it passes with no production change. This does not
+reproduce or prove a fix for the intermittent chooser failure. Performance
+workstream134 remains open for that issue, software-GPU and actual owner
+device/game qualification. Original lightweight homebrew and this test machine
+do not establish performance of an unspecified commercial game or another
+device. Earlier low-FPS observations and failed release attempts remain above;
+their causes are not retroactively inferred from this successful window.
+
 A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
 not pass all performance gates**:
 
