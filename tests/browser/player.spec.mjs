@@ -37,7 +37,7 @@ const image = async (page) => {
 };
 const move = async (page, key = 'ArrowRight', duration = 180) => {
   await closeTools(page);
-  await canvas(page).click();
+  if (!await canvas(page).evaluate(element => element === document.activeElement)) await canvas(page).click();
   const before = await nativeFrame(page);
   await page.keyboard.down(key);
   await page.waitForTimeout(duration);
@@ -61,9 +61,9 @@ const readStored = (page) => page.evaluate(() => new Promise((resolve, reject) =
     tx.oncomplete = () => db.close();
   };
 }));
-const startSavedDemo = async (page) => {
+const startSavedDemo = async (page, { expandPanels = true } = {}) => {
   await page.goto('./');
-  await waitForDesk(page, { expandDock: true });
+  await waitForDesk(page, { expandDock: true, expandPanels });
   await startDemo(page);
   await openTools(page);
   await page.locator('#autosave-toggle').click();
@@ -235,7 +235,6 @@ test('enabling native VSync warns immediately about audio dropouts without overr
   await page.locator('#native-open').click();
   let runtime = page.frames().find(frame => frame.url().endsWith('player.html'));
   expect(await runtime.evaluate(() => window.EJS_emulator.getSettingValue('vsync'))).toBe('disabled');
-  await page.locator('#notice-dismiss').click();
   await runtime.getByRole('button', { name: 'Graphics Settings', exact: true }).click();
   await runtime.getByRole('button', { name: /^VSync/ }).click();
   await runtime.getByRole('button', { name: 'Enabled', exact: true }).click();
@@ -259,7 +258,6 @@ test('enabling native VSync warns immediately about audio dropouts without overr
   await page.locator('#native-open').click();
   await expect(warning).toContainText('VSync is enabled');
   expect(await runtime.evaluate(() => window.EJS_emulator.getSettingValue('vsync'))).toBe('enabled');
-  await page.locator('#notice-dismiss').click();
   await runtime.getByRole('button', { name: 'Graphics Settings', exact: true }).click();
   await runtime.getByRole('button', { name: /^VSync/ }).click();
   await runtime.getByRole('button', { name: 'Disabled', exact: true }).click();
@@ -1077,7 +1075,7 @@ test('device storage upgrades old checkpoints intact and rejects interrupted pow
 test('raw .sav import cold boots native battery progress, preserves slots and survives reload', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   page.on('dialog', dialog => dialog.accept());
-  const expected = await startSavedDemo(page);
+  const expected = await startSavedDemo(page, { expandPanels: false });
   const original = page.frames().find(frame => frame.url().endsWith('player.html'));
   const bytes = Buffer.from(await original.evaluate(() => [...window.EJS_emulator.gameManager.getSaveFile()]));
   await move(page, 'ArrowDown');
@@ -1098,7 +1096,7 @@ test('raw .sav import cold boots native battery progress, preserves slots and su
   const current = page.frames().find(frame => frame.url().endsWith('player.html'));
   expect(await current.evaluate(() => window.EJS_emulator.Module.FS.analyzePath('/game.state').exists)).toBe(false);
   await page.reload();
-  await waitForDesk(page, { expandDock: true });
+  await waitForDesk(page, { expandDock: true, expandPanels: false });
   await expect(page.locator('#pause')).toBeEnabled({ timeout: 90000 });
   await expect.poll(() => image(page)).toBe(expected);
 });

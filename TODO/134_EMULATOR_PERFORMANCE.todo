@@ -15,13 +15,13 @@ Acceptance criteria:
 Both consoles retain input, native screen content, lighting and checkpoint behavior.
 No silent quality downgrade, fake FPS, disabled room/autosave, paid runner/service
 or weakened release gate. Report actual before/after results and limitations.
-The five-second notification change is paused by the owner's priority switch.
+The separate five-second notification workstream135 is now locally complete.
 
 Completion evidence:
 Initial local Edge/AMD Radeon780M/DPR1 five-second diagnostic: original
 GBA60.45 native FPS; DS38.05 with room active versus52.21 with room stopped.
 The latter is an isolation experiment, NOT an acceptable production workaround.
-Local candidate now passes all unchanged50FPS native/distinct/GPU gates
+December4 local candidate passes all unchanged50FPS native/distinct/GPU gates
 for60s steady and30s recovery, with60s disruptive checkpoint stress:
 Edge158.0.4370.61/AMD Radeon780M/1440x900, normal graphics/autosave.
 DS DPR1steady53.77/53.75/53.73,recovery53.39/52.69/52.69,43cycles.
@@ -36,9 +36,15 @@ cases pass. Final combined19-case run:18pass,1CDN-unreachable startup
 failure before rolled-stylus gameplay; preserve that failure rather than
 claim a green run. That rolled case passes the preceding dedicated run.
 Detailed causal changes, earlier failed samples and limits: docs/PERFORMANCE.md.
-Not pushed/deployed. Hosted software-GPU failures from133 and the owner's
-actual laptop/commercial-game qualification remain unresolved; keep this
-workstream In progress rather than equating local evidence with delivery.
+December7 source65b416c is pushed, but Pages47822094618 fails and skips
+deployment. Corrective release work is tracked in136/issue135.
+Fresh corrective-candidate DPR2 sustained DS fails: steady35.95/35.93/35.91,
+recovery35.51/35.01/35.01. GBApasses60.27/59.05/59.02 and60.27/58.31/58.24.
+Original cropped-renderer short controls also measure about35DS FPS.
+Aggregate host load88% was observed after timing, not throughout it; cause
+remains unproven. Do not reuse the December4 pass as a current qualification.
+Hosted software-GPU failures from133 and actual owner-game/device qualification
+remain unresolved; keep In progress and all50FPS gates unchanged.
 
 Completion log:
 2026-12-04: Owner directs "HEY FIX THE GBA AND DS PERFORMANCE ON PRIORITY".
@@ -55,3 +61,6 @@ Both sustained DPR1/2 runs pass. Native-sized DS reveals row191 touch
 truncation at lower-LCD origin; fix full-extent pixel-center mapping and
 retain exact native brush/physical-pixel tests. Separate CDN startup failure
 is explicit. No push/deploy or commercial-game/laptop acceptance claimed.
+2026-12-07: Owner explicitly requests delivery and live verification.
+Preserve failed gate and new DS sustained-budget failures; no threshold,
+quality, save, timeout or release-gate reduction. See136 and PERFORMANCE.md.

@@ -1,0 +1,50 @@
+Status: IN_PROGRESS
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/135
+Milestone: Publish and verify the performance and timed-notice fixes on the real website
+Dependencies: 134_EMULATOR_PERFORMANCE.todo (qualified local milestone); 135_NOTIFICATION_DISMISSAL.todo
+Purpose: Fulfil the December7 explicit push/deploy/monitor request with actual public-site evidence.
+
+Tasks:
+- [x] Push the exact reviewed performance and notification commits.
+- [ ] Correct observed release-gate failures without weakening checks or time budgets.
+- [ ] Monitor their existing build/nineteen-shard Pages gate without bypasses.
+- [ ] Compare actual public files against committed/generated release bytes.
+- [ ] Exercise five-second notices and affected native controls on the real HTTPS site.
+- [ ] Measure sustained public GBA/DS native/distinct/GPU rates at DPR1and2.
+- [ ] Record results, failures, hardware/game limits and exact publication receipts.
+
+Acceptance criteria:
+The actual approved source passes the existing release gate and deploys.
+Public files identify the candidate, not an earlier local/deployed build.
+Actual public-site notice and native-control checks pass. Sustained/recovery
+windows retain all three50FPS gates, native framebuffer proof and normal
+quality/autosave. Stress is labelled disruptive, not continuous50FPS proof.
+No new paid service, larger runner, schedule or private game upload.
+Original-demo/test-device results do not establish owner-game/device acceptance.
+
+Completion evidence:
+Published source65b416cec71357ae3653a4a0b10d34e62b93f951 includes performance
+e3a40e5 and notification65b416c. Independent authenticated main readback
+matches. Exact Pages47822094618 failed; deployment was skipped.
+Seven browser failures require correction before a new publication attempt:
+native audio startup lead, GPU queue fixture timing, exact GBA/DS partial-paint
+pixel parity, native 2x-clock isolation, expired-notice dismissal, and raw-save
+reload's overall time budget. No actual live qualification has run.
+Corrective source passes78unit cases. Local13-case software batch12pass,
+raw-save timeout; final focused lifecycle/GBA+DS exact pixel cases pass.
+The trace reaches reload after112s, with repeated already-focused canvas
+clicks over8s each. Avoid redundant focus clicks/unrelated panel expansion;
+raw-save import, battery-only restart, exact slots and post-reload framebuffer
+now pass within the unchanged120s. No native scheduler experiment retained.
+All observed cases have separate local passing evidence; hosted release
+qualification and actual public verification remain pending.
+
+Completion log:
+2026-12-07: Owner explicitly requests push, deployment, monitoring and proof
+that the fixes actually work on the live site. Public standard-runner
+repository and unchanged release workflow verified before normal push.
+2026-12-07: Preserved the failed gate and trace. The raw-save trace shows
+multi-second software-rendering delays across ordinary UI/native operations,
+not a recorded failed network request. The native-clock fixture only stopped
+rAF, leaving the new native-frame presentation listener active; correcting
+that isolation retains all native speed assertions.

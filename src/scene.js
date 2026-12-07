@@ -1420,18 +1420,29 @@ export class HandheldScene {
       ...(dsFrameChanged && this.dsController?.source ? this.ds.screens : []),
     ];
     const scissor = fullPaint ? null : lcdPaintBounds(screens, this.camera, this.width, this.height);
-    let paintCamera = this.camera;
+    const culled = [];
     if (scissor) {
-      paintCamera = (this.screenPaintCamera ??= this.camera.clone()).copy(this.camera);
-      paintCamera.setViewOffset(this.width, this.height, scissor.x, this.height - scissor.y - scissor.height, scissor.width, scissor.height);
-      this.renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
-      this.renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
-      this.renderer.setScissorTest(true);
+      // Cull with the cropped frustum without changing pixel rasterization.
+      const camera = (this.screenPaintCamera ??= this.camera.clone()).copy(this.camera);
+      camera.setViewOffset(this.width, this.height, scissor.x, this.height - scissor.y - scissor.height, scissor.width, scissor.height);
+      const matrix = (this.screenPaintMatrix ??= new THREE.Matrix4()).multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      const frustum = (this.screenPaintFrustum ??= new THREE.Frustum()).setFromProjectionMatrix(matrix);
+      this.scene.traverseVisible(object => {
+        if (object.isMesh && object.frustumCulled && !frustum.intersectsObject(object)) culled.push([object, object.layers.mask]);
+      });
     }
     const updateWorldMatrices = this.scene.matrixWorldAutoUpdate;
-    if (scissor) this.scene.matrixWorldAutoUpdate = false;
-    try { this.renderer.render(this.scene, paintCamera); }
+    try {
+      if (scissor) {
+        for (const [object] of culled) object.layers.disableAll();
+        this.renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
+        this.renderer.setScissorTest(true);
+        this.scene.matrixWorldAutoUpdate = false;
+      }
+      this.renderer.render(this.scene, this.camera);
+    }
     finally {
+      for (const [object, mask] of culled) object.layers.mask = mask;
       this.scene.matrixWorldAutoUpdate = updateWorldMatrices;
       this.renderer.setScissorTest(false);
       this.renderer.setViewport(0, 0, this.width, this.height);

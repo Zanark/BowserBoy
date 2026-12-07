@@ -19,8 +19,9 @@ export function configureAudioBuffer(GameManager) {
       al.updateSourceTime = (source) => {
         const starting = source.state === 4114 && !Number.isFinite(source.bufStartTime);
         const time = update(source);
-        // Native playback otherwise starts immediately, even with a larger buffer.
-        if (starting && source.state === 4114) source.bufStartTime += .096;
+        // Native scheduler work can outlive its clock snapshot; retain the full pre-roll.
+        if (starting && source.state === 4114)
+          source.bufStartTime = Math.max(source.bufStartTime, source.context.audioCtx.currentTime) + .096;
         source.bufOffset = Math.max(0, source.bufOffset);
         return time;
       };

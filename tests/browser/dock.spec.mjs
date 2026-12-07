@@ -1130,6 +1130,7 @@ test('holding Space runs the native cartridge at 2x and release or lost input re
   await page.evaluate(async () => {
     const { view } = await import('./src/app.js');
     view.renderer.setAnimationLoop(null);
+    view.source.removeEventListener('bba-frame', view.onNativeFrame);
   });
   const saved = await page.evaluate(() => localStorage.getItem('bowser-boy-advance-preferences'));
   const measure = () => frame.evaluate(async () => {
@@ -1169,6 +1170,7 @@ test('holding Space runs the native cartridge at 2x and release or lost input re
   expect(await page.evaluate(() => localStorage.getItem('bowser-boy-advance-preferences'))).toBe(saved);
   await page.evaluate(async () => {
     const { view } = await import('./src/app.js');
+    view.source.addEventListener('bba-frame', view.onNativeFrame);
     view.renderer.setAnimationLoop(time => view.render(time));
   });
   await page.locator('#quick-speed').click();

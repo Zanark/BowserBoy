@@ -267,8 +267,12 @@ qualified. Earlier hosted software-GPU failures remain failures.
   stamps suppress redundant uploads and DS LCD copies. Restore and setting
   revisions invalidate those stamps. Legacy unversioned canvases still paint.
 - **Unchanged settled pixels:** preserve the room framebuffer and conservatively
-  crop/scissor LCD-only paints when geometry, camera, lighting, reflections and
+  scissor LCD-only paints when geometry, camera, lighting, reflections and
   viewport are unchanged. All invalidations use the ordinary full paint.
+  The December 7 correction uses a cropped frustum only to cull off-screen
+  meshes; it retains the full-room camera for rasterization. Cropped camera
+  rasterization introduced small but real software-GPU pixel differences.
+  Temporary layer masks preserve child traversal and are restored in `finally`.
   Render opaque LCDs before expensive shell fragments. Reuse world matrices
   only during those settled partial paints and restore renderer/scene state
   in `finally`. The framebuffer parity tests compare with full-room rendering
@@ -324,6 +328,59 @@ stylus case: it reports the emulator CDN unreachable before gameplay. That
 run is not reported as green; the same rolled case passed the preceding
 dedicated run. No retry, longer deadline or weaker assertion hides the failure.
 Publication and actual public-site/laptop/game qualification remain separate.
+
+## Checked publication and corrective qualification (December 7)
+
+The owner explicitly requested push, deployment, monitoring and real-site
+verification. Source `65b416cec71357ae3653a4a0b10d34e62b93f951` was pushed,
+but [Pages 47822094618](https://github.com/Zanark/BowserBoy/actions/runs/47822094618)
+failed five browser shards and **skipped deployment**. This is not a live fix.
+The failed gate exposed seven cases; no assertion, timeout or release dependency
+was relaxed.
+
+The corrective candidate retains full-room rasterization while culling with
+the cropped LCD frustum. Both consoles' exact partial/full pixel comparisons
+pass at DPR 1 and 2 on local Edge/SwiftShader. Removing only early LCD ordering
+while retaining cropped rasterization still produced 20 differing DS pixels;
+that alternative was rejected. The queue fixture now honors `nextPaint`.
+Native-only speed isolation stops both rAF and the new native-frame listener,
+then restores both; it retains every native-clock assertion. The VSync fixture
+no longer tries to dismiss an already expired unrelated popup.
+
+Audio startup keeps the existing 96 ms pre-roll, now anchored after the native
+scheduler's work rather than its earlier clock snapshot. Focused regression
+coverage simulates 12 ms of scheduler work and checks that existing playback
+positions are not reseeded. Native audio, volume and lifecycle requirements
+remain unchanged.
+
+The local 13-case software-renderer batch passed 12 cases; raw-save reload
+still exceeded the existing 120-second case budget. Its trace reached reload
+after approximately 112 seconds, with repeated clicks on an already-focused
+canvas each taking over eight seconds. The keyboard fixture now clicks only
+when focus is absent, and the raw-save case leaves unrelated console/lighting
+panels collapsed. It then passes import, native battery-only cold boot, exact
+checkpoint preservation and post-reload framebuffer assertions within the
+unchanged budget. Separate final checks also pass native event lifecycle and
+both exact LCD pixel cases, including fewer draw calls and restored layer masks.
+All 78 unit cases pass. These local results do not replace the required new
+nineteen-shard hosted release gate or establish deployed behavior.
+
+A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
+not pass all performance gates**:
+
+| Console | Steady native / distinct / GPU per second | Recovery native / distinct / GPU per second |
+|---|---:|---:|
+| DS | 35.95 / 35.93 / 35.91 | 35.51 / 35.01 / 35.01 |
+| GBA | 60.27 / 59.05 / 59.02 | 60.27 / 58.31 / 58.24 |
+
+This uses the same recorded Edge/Radeon/viewport/DPR configuration as the
+December 4 table, not a new game/device qualification. Five-second control
+samples of the original cropped renderer also measured approximately 35 FPS
+for DS. Aggregate host CPU load was 88% when inspected after the sustained
+run; it was not sampled throughout the windows and does not prove a cause.
+Do not replace these failures with the earlier successful receipts, attribute
+the regression to one code change without the control, or claim a clean idle
+host. Keep the 50 FPS requirement and broader performance work open.
 
 ## Reproduce locally against the deployed site
 

@@ -224,7 +224,7 @@ test('room GPU queue admits two actual paints, gates a third and retires complet
       for (let i = 0; i < 3; i++) {
         view.changed = true;
         const before = view.lastPaint;
-        view.render(view.lastRender + 16);
+        view.render(Math.max(view.nextPaint ?? 0, view.lastRender + 16));
         sizes.push(view.paintFences.length);
         paints.push(view.lastPaint !== before);
       }
@@ -300,7 +300,7 @@ for (const system of ['gba', 'ds']) {
       const original = renderer.render.bind(renderer);
       renderer.render = (scene, camera) => {
         const result = original(scene, camera);
-        if (scene === view.scene) lastPaint = { cropped: !!camera.view?.enabled, calls: renderer.info.render.calls,
+        if (scene === view.scene) lastPaint = { cropped: renderer.getScissorTest(), calls: renderer.info.render.calls,
           matrixWorldAutoUpdate: scene.matrixWorldAutoUpdate,
           changed: view.changed, lights: lights.map(light => ({ changed: light.changed, settled: light.settled })),
           reflections: view.dsReflectionsDirty, exposure: renderer.toneMappingExposure };
@@ -313,6 +313,8 @@ for (const system of ['gba', 'ds']) {
       };
       const paint = () => window.roomPaintFixture.paint(Math.max(view.nextPaint, view.lastRender + 16));
       const results = [];
+      const masks = [];
+      view.scene.traverse(object => masks.push([object, object.layers.mask]));
       const liveLight = system === 'gba' ? view.screenIllumination : view.dsScreenIllumination[0];
       view.changed = true;
       for (const ratio of [1, 2]) {
@@ -327,10 +329,12 @@ for (const system of ['gba', 'ds']) {
         await liveLight.pendingSample;
         liveLight.nextSample = Infinity;
         const screens = [view.model.screen, ...view.ds.screens];
+        const orders = screens.map(screen => screen.renderOrder);
         for (const screen of screens) screen.renderOrder = 0;
         original(view.scene, view.camera);
+        const fullCalls = renderer.info.render.calls;
         const full = pixels();
-        for (const screen of screens) screen.renderOrder = -1;
+        screens.forEach((screen, index) => { screen.renderOrder = orders[index]; });
         let changedPixels = 0, maxDifference = 0;
         for (let i = 0; i < full.length; i += 4) {
           let changed = false;
@@ -344,8 +348,9 @@ for (const system of ['gba', 'ds']) {
         view.camera.fov += 1;
         view.camera.updateProjectionMatrix();
         await paint();
-        results.push({ ratio, ...observed, changedPixels, maxDifference, pendingDuringPaint, resizeFullPaint, cameraFullPaint: !lastPaint.cropped,
-          scissorRestored: !renderer.getScissorTest(), matricesRestored: view.scene.matrixWorldAutoUpdate, width: view.canvas.width });
+        results.push({ ratio, ...observed, fullCalls, changedPixels, maxDifference, pendingDuringPaint, resizeFullPaint, cameraFullPaint: !lastPaint.cropped,
+          scissorRestored: !renderer.getScissorTest(), matricesRestored: view.scene.matrixWorldAutoUpdate,
+          layersRestored: masks.every(([object, mask]) => object.layers.mask === mask), width: view.canvas.width });
       }
       return results;
     }, system);
@@ -353,12 +358,14 @@ for (const system of ['gba', 'ds']) {
       expect(result.cropped, JSON.stringify(results)).toBe(true);
       expect(result.changedPixels).toBe(0);
       expect(result.maxDifference).toBe(0);
+      expect(result.calls).toBeLessThan(result.fullCalls);
       expect(result.cameraFullPaint).toBe(true);
       expect(result.resizeFullPaint).toBe(true);
       expect(result.pendingDuringPaint).toBe(true);
       expect(result.scissorRestored).toBe(true);
       expect(result.matrixWorldAutoUpdate).toBe(false);
       expect(result.matricesRestored).toBe(true);
+      expect(result.layersRestored).toBe(true);
       expect(result.width).toBe(844 * result.ratio);
     }
   });

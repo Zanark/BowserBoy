@@ -14,6 +14,26 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Checked performance publication (136):
+  Pushed65b416c; exact Pages47822094618 fails five shards and skips deploy.
+  Corrective work preserves all checks and timeouts. Cropped rasterization
+  differs from full-room pixels on software GPUs; use original projection
+  with cropped-frustum per-object culling and restore temporary layer masks.
+  Native-only speed fixtures must stop both rAF and native-completion consumers;
+  stopping rAF alone no longer isolates the core. Queue fixtures must honor
+  recovery deadlines, and auto-expiring notices cannot be blindly dismissed.
+  Audio startup retains96ms pre-roll after original scheduler work rather than
+  an earlier clock snapshot.78unit cases pass. Software batch12/13; raw-save
+  trace reaches reload after112s. Skip redundant already-focused canvas clicks
+  and unrelated panel expansion, retaining all save/reload assertions and120s:
+  focused raw-save case passes. Final event lifecycle/exact GBA+DS pixel cases
+  pass, including fewer draws/restored masks. Deferred MessageChannel native
+  presentation did not fix raw-save and was removed, not silently shipped.
+  Hosted gate still required for this corrective candidate.
+  New sustained DPR2 DS35FPS fails50FPS while GBA58-60FPS passes. Original
+  renderer short controls also give about35DS FPS; host load88% was observed
+  after timing, not throughout. Cause remains unproven; old passes are not
+  current qualification. Live bytes and behavior remain unverified.
 - 2026-12-07 / Five-second transient notices (135):
   Completed the queued popup request after the performance milestone.
   One resettable5000ms timer belongs to the current shared notice; manual
