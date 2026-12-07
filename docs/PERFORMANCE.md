@@ -365,6 +365,37 @@ both exact LCD pixel cases, including fewer draw calls and restored layer masks.
 All 78 unit cases pass. These local results do not replace the required new
 nineteen-shard hosted release gate or establish deployed behavior.
 
+Corrective source `e0218ddba04973d60e6072624ff5dae1875f30e1` was then
+pushed. [Pages 47836889916](https://github.com/Zanark/BowserBoy/actions/runs/47836889916)
+passed the build and seventeen shards, but three native-game scene-transition
+assertions failed on shards 6 and 19; deployment was again **skipped**.
+The quick-actions/fullscreen case remained `moving` instead of `table`;
+the two native-lighting cases remained `moving` instead of `inspecting`.
+All seven previously reported cases are absent from this run's failures.
+Trace DOM snapshots show the tools and native-source dialogs without an
+`open` attribute at the relevant actions; no uncaught page error was recorded.
+Neither fact establishes the remaining cause.
+
+All three unchanged failing cases pass together locally on Edge/SwiftShader.
+A separate isolated transition probe also passes with explicit 4x CPU
+throttling; this is a diagnostic experiment, not hardware qualification.
+Do not call these results a reproduction or a fix of the hosted failure.
+Those three assertions now log renderer/transition state only on failure,
+including GPU fence status, recovery deadline, native-busy state, modal state
+and desk-clearance blocking. They retain the original expectation and
+15-second deadline, rethrow failures and change no production behavior.
+This diagnostic milestone is intended to identify the hosted-only boundary,
+not bypass it or claim the performance fixes are live.
+The diagnostic-path probe confirms the original assertion is rethrown.
+A second local three-case run passes both lighting cases, but the long dock
+case exceeds its overall 120-second limit after completing the transition,
+all responsive checks and its final runtime-identity assertion. Its initial
+native setup now uses the same 960x720 viewport as the lighting fixtures;
+all explicit fullscreen sizes and the final 1440x1100 check remain unchanged.
+This fixture adjustment is not an application resolution change.
+The adjusted dock case passes locally with every original assertion and
+viewport retained; both diagnostic-wrapped lighting cases also pass.
+
 A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
 not pass all performance gates**:
 

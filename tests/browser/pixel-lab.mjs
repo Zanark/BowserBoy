@@ -1,5 +1,37 @@
 import { expect } from '@playwright/test';
 
+export const expectSceneView = async (page, mode) => {
+  try {
+    await expect(page.locator('#scene')).toHaveAttribute('data-view', mode);
+  } catch (error) {
+    const state = await page.evaluate(async () => {
+      const { view } = await import('./src/app.js');
+      const now = performance.now(), gl = view.renderer.getContext();
+      const transition = view.transition;
+      return {
+        now, mode: view.mode, actual: view.host.dataset.view,
+        transition: transition && {
+          started: transition.started, elapsed: transition.elapsed,
+          lastPaint: transition.lastPaint, duration: transition.duration,
+          deskTransition: transition.deskTransition,
+        },
+        lastRender: view.lastRender, lastPaint: view.lastPaint, nextPaint: view.nextPaint,
+        nativeBusy: view.nativeBusy, syncFailed: view.paintSyncFailed,
+        contextLost: gl.isContextLost(), frames: view.renderer.info.render.frame,
+        fences: view.paintFences.map(fence => ({
+          submitted: fence.submitted, status: gl.clientWaitSync(fence.sync, 0, 0),
+        })),
+        dialogs: [...document.querySelectorAll('dialog[open]')].map(dialog => dialog.id),
+        fullscreen: document.fullscreenElement?.id,
+        clearanceBlocked: view.clearanceBlocked?.name,
+        visibility: document.visibilityState,
+      };
+    });
+    console.error('Scene transition failure:', JSON.stringify(state));
+    throw error;
+  }
+};
+
 export const waitForDesk = async (page, { expandDock = false, expandPanels = true } = {}) => {
   await page.locator('#scene-loading').waitFor({ state: 'hidden' });
   if (expandPanels) {

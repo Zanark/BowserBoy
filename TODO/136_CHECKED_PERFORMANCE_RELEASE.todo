@@ -38,6 +38,21 @@ raw-save import, battery-only restart, exact slots and post-reload framebuffer
 now pass within the unchanged120s. No native scheduler experiment retained.
 All observed cases have separate local passing evidence; hosted release
 qualification and actual public verification remain pending.
+Corrective e0218dd is pushed; exact Pages47836889916 passes build/17shards
+but fails three native scene-transition cases on shards6/19 and skips deploy.
+Quick-actions/fullscreen remains moving instead of table; two native-lighting
+cases remain moving instead of inspecting. No previously listed failure
+reappears. All three unchanged cases pass locally together on Edge/SwiftShader;
+an explicitly4xCPU-throttled transition probe also passes, not a reproduction.
+Add failure-only renderer/transition/fence/recovery/modal/native-busy/clearance
+diagnostics to these existing assertions. Preserve15s deadlines and original
+failures; production behavior is unchanged and no hosted fix is claimed.
+Diagnostic failure-path probe retains the original assertion. A second local
+batch passes both lighting cases; dock completes transition/responsive/final
+identity checks but exceeds120s overall. Use960x720 for initial native setup
+only, retaining every explicit fullscreen viewport/assertion and120s budget.
+Adjusted dock case passes locally in1.8minutes; both diagnostic-wrapped
+lighting cases pass. No production correction or hosted result inferred.
 
 Completion log:
 2026-12-07: Owner explicitly requests push, deployment, monitoring and proof
@@ -48,3 +63,6 @@ multi-second software-rendering delays across ordinary UI/native operations,
 not a recorded failed network request. The native-clock fixture only stopped
 rAF, leaving the new native-frame presentation listener active; correcting
 that isolation retains all native speed assertions.
+2026-12-07: Preserve the second failed release and exact traces. Local passes
+do not establish a hosted fix; capture the missing runtime state at the
+unchanged failure boundary rather than alter graphics, timing or assertions.

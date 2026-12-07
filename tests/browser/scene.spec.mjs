@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-import { demoReady, installRoomPaintFixture, powerOn, waitForDesk } from './pixel-lab.mjs';
+import { demoReady, installRoomPaintFixture, powerOn, waitForDesk, expectSceneView } from './pixel-lab.mjs';
 
 const sceneState = (page) => page.evaluate(async () => {
   const { view } = await import('./src/app.js');
@@ -1265,7 +1265,7 @@ test('green power LED and native LCD light follow room switches in retained game
   await expect.poll(() => page.evaluate(async () =>
     (await import('./src/app.js')).view.renderer.toneMappingExposure)).toBeCloseTo(.45, 4);
   await page.locator('#inspect').click();
-  await expect(page.locator('#scene')).toHaveAttribute('data-view', 'inspecting');
+  await expectSceneView(page, 'inspecting');
   await page.locator('#scene-canvas').hover();
   await page.mouse.wheel(0, 350);
   await page.waitForTimeout(300);
@@ -1296,7 +1296,7 @@ test('native LCD emission follows framebuffer color, orientation and power off',
   await expect.poll(() => page.evaluate(async () =>
     (await import('./src/app.js')).view.renderer.toneMappingExposure)).toBeCloseTo(.45, 4);
   await page.locator('#inspect').click();
-  await expect(page.locator('#scene')).toHaveAttribute('data-view', 'inspecting');
+  await expectSceneView(page, 'inspecting');
   await page.locator('#scene-canvas').hover();
   await page.mouse.wheel(0, 350);
   await page.waitForTimeout(300);

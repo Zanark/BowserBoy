@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createDemoRom } from '../../scripts/demo-rom.mjs';
-import { powerOn, demoReady, nativeFrame, waitForDesk } from './pixel-lab.mjs';
+import { powerOn, demoReady, nativeFrame, waitForDesk, expectSceneView } from './pixel-lab.mjs';
 
 const runtime = page => page.frames().find(frame => frame.url().endsWith('player.html'));
 const ready = async (page, { expandDock = true } = {}) => {
@@ -1322,6 +1322,7 @@ test('fast-forward advances the cartridge clock after native VSync changes and r
 });
 
 test('quick actions reach real core speed and retain the live LCD through screen fullscreen', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 720 });
   await demoWithAutosaveOff(page);
   const frame = runtime(page);
   const identity = await frame.evaluate(() => window.runtimeIdentity = crypto.randomUUID());
@@ -1355,7 +1356,7 @@ test('quick actions reach real core speed and retain the live LCD through screen
     await page.evaluate(() => delete document.getElementById('screen-focus').requestFullscreen);
   }
   await page.locator('#put-down').click();
-  await expect(page.locator('#scene')).toHaveAttribute('data-view', 'table');
+  await expectSceneView(page, 'table');
   await page.locator('#quick-screen-fullscreen').click();
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('screen-focus');
   await expect(page.locator('#screen-focus-canvas')).toBeFocused();

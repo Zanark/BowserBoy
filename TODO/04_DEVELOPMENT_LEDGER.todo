@@ -14,6 +14,19 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Hosted transition diagnosis (136):
+  Corrective e0218dd passes build/17shards in Pages47836889916, but three
+  native scene transitions fail and deploy is skipped. All prior seven
+  failures are absent. The three unchanged cases pass together locally;
+  a separate explicitly4xCPU-throttled probe also passes. Neither establishes
+  the hosted cause. Trace dialogs lack open attributes and no pageerror is
+  recorded. Add failure-only runtime state to the exact existing assertions,
+  retaining original errors/15s deadlines and unchanged production behavior.
+  Forced diagnostic-path probe confirms original assertion survives. The two
+  lighting cases pass; dock's next local run completes all checks but exceeds
+  its120s whole-case budget. Initial native setup at960x720, with all explicit
+  fullscreen sizes/final1440x1100 unchanged, passes in1.8m.
+  No live-fix or DS50FPS claim.
 - 2026-12-07 / Checked performance publication (136):
   Pushed65b416c; exact Pages47822094618 fails five shards and skips deploy.
   Corrective work preserves all checks and timeouts. Cropped rasterization
