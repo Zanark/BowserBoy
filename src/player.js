@@ -17,6 +17,8 @@ let controls = CONTROLS;
 let touchDown = false;
 let preferences = defaultPreferences();
 const heldInputs = new Map();
+const pressedFrames = new Map();
+const pendingReleases = new Map();
 
 // The host owns exit handling. Upstream resets the core even if navigation is cancelled.
 window.addEventListener('beforeunload', (event) => event.stopImmediatePropagation(), true);
@@ -35,13 +37,27 @@ function manager() {
   return window.EJS_emulator.gameManager;
 }
 
-function input(action, pressed, source) {
+function input(action, pressed, source, immediate = false) {
   const control = controls.find(({ id }) => id === action);
   if ((!control && action !== 'fastForward') || typeof pressed !== 'boolean' || typeof source !== 'string' || source.length > 64) {
     throw new Error('Invalid console input.');
   }
   if ((!inputEnabled || settingsOpen) && pressed) return;
   const sources = heldInputs.get(action) ?? new Set();
+  if (action !== 'fastForward') {
+    const key = `${action}:${source}`, frame = manager().getFrameNum();
+    if (pressed) {
+      if (!sources.has(source) || pendingReleases.has(key)) pressedFrames.set(key, frame);
+      pendingReleases.delete(key);
+    } else if (!immediate && !window.EJS_emulator.paused && pressedFrames.get(key) === frame) {
+      // A complete tap between native frames must still reach the cartridge once.
+      pendingReleases.set(key, { action, source });
+      return;
+    } else {
+      pressedFrames.delete(key);
+      pendingReleases.delete(key);
+    }
+  }
   const wasPressed = sources.size > 0;
   if (pressed) sources.add(source);
   else sources.delete(source);
@@ -59,6 +75,13 @@ function input(action, pressed, source) {
   }
 }
 
+function releaseInputs() {
+  keyboard.release();
+  for (const [action, sources] of heldInputs) {
+    for (const source of [...sources]) input(action, false, source, true);
+  }
+}
+
 const keyboard = bindKeyboard(window, {
   enabled: () => started && inputEnabled && !settingsOpen,
   getBindings: () => ({ ...Object.fromEntries(controls.map(({ id, code }) => [id, code])),
@@ -69,19 +92,19 @@ const keyboard = bindKeyboard(window, {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    keyboard.release();
+    if (started) releaseInputs();
     if (system === 'ds') dsTouch.cancel();
   }
+});
+window.addEventListener('blur', () => {
+  for (const { action, source } of [...pendingReleases.values()]) input(action, false, source, true);
 });
 
 function configure(value) {
   const next = validatePreferences(value);
   if (system === 'ds') dsTouch.cancel();
   const wasFastForwardHeld = !!heldInputs.get('fastForward')?.size;
-  keyboard.release();
-  for (const [action, sources] of heldInputs) {
-    for (const source of [...sources]) input(action, false, source);
-  }
+  releaseInputs();
   preferences = wasFastForwardHeld ? withFastForward(next, false) : next;
   const emulator = window.EJS_emulator;
   emulator.volume = preferences.muted ? 0 : preferences.volume / 100;
@@ -147,10 +170,7 @@ function settings(open) {
 
 function setInputEnabled(enabled) {
   if (typeof enabled !== 'boolean') throw new Error('Invalid handheld input mode.');
-  keyboard.release();
-  for (const [action, sources] of heldInputs) {
-    for (const source of [...sources]) input(action, false, source);
-  }
+  releaseInputs();
   inputEnabled = enabled;
   if (system === 'ds') dsTouch.cancel();
 }
@@ -246,27 +266,28 @@ function initialize(data) {
     },
     EJS_ready: () => {
       const emulator = window.EJS_emulator;
-      if (system === 'gba') {
-        const initModule = emulator.initModule;
-        emulator.initModule = function (...args) {
-          const factory = window.EJS_Runtime;
-          if (typeof factory !== 'function') throw new Error('The pinned native module factory is unavailable.');
-          window.EJS_Runtime = options => {
-            let previousFrame;
-            // Emscripten captures this hook during initialization, before callMain.
-            options.postMainLoop = () => {
-              if (!started) return;
-              const frame = manager().getFrameNum();
-              if (frame === previousFrame) return;
-              previousFrame = frame;
-              emulator.canvas.dispatchEvent(new Event('bba-frame'));
-            };
-            return factory(options);
+      const initModule = emulator.initModule;
+      emulator.initModule = function (...args) {
+        const factory = window.EJS_Runtime;
+        if (typeof factory !== 'function') throw new Error('The pinned native module factory is unavailable.');
+        window.EJS_Runtime = options => {
+          let previousFrame;
+          // Emscripten captures this hook during initialization, before callMain.
+          options.postMainLoop = () => {
+            if (!started) return;
+            const frame = manager().getFrameNum();
+            if (frame === previousFrame) return;
+            previousFrame = frame;
+            for (const [key, { action, source }] of pendingReleases) {
+              if (pressedFrames.get(key) !== frame) input(action, false, source, true);
+            }
+            emulator.canvas.dispatchEvent(new Event('bba-frame'));
           };
-          try { return initModule.apply(this, args); }
-          finally { window.EJS_Runtime = factory; }
+          return factory(options);
         };
-      }
+        try { return initModule.apply(this, args); }
+        finally { window.EJS_Runtime = factory; }
+      };
       configureAudioBuffer(window.EJS_GameManager);
       const getRetroArchCfg = window.EJS_GameManager.prototype.getRetroArchCfg;
       window.EJS_GameManager.prototype.getRetroArchCfg = function () {
@@ -398,6 +419,7 @@ window.addEventListener('message', async (event) => {
       case 'setInputEnabled': setInputEnabled(data.value); result = true; break;
       case 'togglePause': {
         manager();
+        releaseInputs();
         if (system === 'ds') dsTouch.cancel();
         window.EJS_emulator.togglePlaying();
         result = window.EJS_emulator.paused;
@@ -406,6 +428,7 @@ window.addEventListener('message', async (event) => {
       case 'setPaused': {
         manager();
         if (typeof data.value !== 'boolean') throw new Error('Invalid pause mode.');
+        releaseInputs();
         if (system === 'ds') dsTouch.cancel();
         if (data.value) window.EJS_emulator.pause();
         else window.EJS_emulator.play();

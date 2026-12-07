@@ -61,6 +61,19 @@ Invalid-import setup disables autosave before native startup, preserving its
 original disabled state/live-runtime/exact storage checks without the unrelated
 periodic-save window. Both latest failed cases pass locally; attachment probe
 passes. No production transition fix or live result inferred.
+126c902/Pages47847915203 passes prior failures but fails DS-phone accessible
+right-pulse/native marker and GBA-mobile100ms gameplay press/native screenshot;
+deploy skipped. Failure state has no transition/modal/busy/lost context/fence.
+Real-core deterministic regressions show both adapters release a complete
+same-task press before any native frame. Candidate latches unconsumed source
+releases until native completion, preserves independent sources/fast-forward,
+and cancels pending input on actual pause/mode/configuration/visibility/blur
+boundaries. Original phone/mobile cases pass first candidate batch. Broader
+native input/lifecycle and explicit-pause cancellation checks now pass:
+final7-case software batch includes both real-core regressions, mixed-source
+retention, pause/resume cleanup, originalDSphone/GBAmobile, allshellbuttons/
+fullscreen, native settings/power lifecycle and heldSpace.78units/check/build
+pass. No timeout/quality/save/clock/frameskip/threshold reduction.
 
 Completion log:
 2026-12-07: Owner explicitly requests push, deployment, monitoring and proof

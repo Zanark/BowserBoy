@@ -415,6 +415,39 @@ periodic-save window from setup. Both latest failing cases pass locally;
 an owned-browser probe verifies the generalized diagnostic attachment.
 These are fixture/observability changes, not a production transition fix.
 
+Source `126c902b4965e3ccb8cdf230ab8df991dd6aa56d` was pushed.
+[Pages 47847915203](https://github.com/Zanark/BowserBoy/actions/runs/47847915203)
+passes the previous failures, but skips deployment after two input cases
+fail: the DS phone's accessible right-button pulse never advances its native
+marker, and the GBA mobile inspection case's 100 ms gameplay press leaves
+the native screenshot unchanged. Its failure-state receipt has no transition,
+open modal, busy native operation, lost context or pending room fence.
+The cases still require actual native movement, not only a DOM input event.
+
+Both adapters could submit a complete press and release between native
+frames. A deterministic regression for each real core freezes only the
+reported native frame counter, sends a same-task keydown/keyup pair and
+observes the actual `simulateInput` calls. Both fail before the correction:
+`[pressed, released]` arrives before any native frame, instead of retaining
+the press. This is separate from changing the core's speed or graphics.
+
+The candidate retains ordinary input-source releases until the next native
+frame if the press has not yet been sampled. It uses the initialization-time
+native completion hook for both cores, while room presentation still listens
+only for GBA. Independent held sources remain independent; fast-forward is
+not delayed. Explicit input-mode/configuration changes, pause, hidden-page
+cleanup and native-keyboard blur cancel pending releases without replay.
+The cancellation regression uses the adapter's actual pause boundary, not
+an invented assumption that opening host tools sends a native pause command.
+The original DS-phone and GBA-mobile cases pass in the first local candidate
+batch. The final seven-case Edge/SwiftShader batch passes both deterministic
+core regressions, independent source retention, pause/resume cleanup, the
+original DS-phone/GBA-mobile cases, every shell button/mixed input/fullscreen,
+native settings/power lifecycle and held-Space pacing/cancellation.
+All 78 unit cases, syntax checks and the build pass. No timeout, graphics,
+save behavior, core speed, frameskip or performance threshold was reduced.
+No hosted correction or deployment is yet established.
+
 A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
 not pass all performance gates**:
 

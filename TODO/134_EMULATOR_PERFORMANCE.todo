@@ -51,6 +51,12 @@ by unnamed nativeWasm functions, not a demonstrated host-load cause. Actual
 pinned core options expose interpreter-only CPU, default1core/0frameskip/
 256x192; do not invent JIT availability. Separate normal-only5ssample41.15FPS.
 Short/profiled samples are not sustained qualification or a fix.
+Slow native frames also expose lost short input: both real-core regressions
+observe press+release before any native frame. Candidate defers only unconsumed
+ordinary releases until native completion, preserves source independence and
+fast-forward, and clears pending input at explicit cancellation boundaries.
+All7focused native/mobile/input/lifecycle cases and78units/check/build pass.
+This fixes a demonstrated input race, not the unresolved sustained50FPS goal.
 
 Completion log:
 2026-12-04: Owner directs "HEY FIX THE GBA AND DS PERFORMANCE ON PRIORITY".

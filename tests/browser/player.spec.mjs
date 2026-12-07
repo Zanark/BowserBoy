@@ -78,6 +78,70 @@ const startSavedDemo = async (page, { expandPanels = true } = {}) => {
   return image(page);
 };
 
+for (const system of ['gba', 'ds']) {
+test(`${system} retains a short press until a native frame and cancels pending releases when paused`, async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 720 });
+  await page.goto('./');
+  await waitForDesk(page, { expandDock: true });
+  if (system === 'gba') await startDemo(page);
+  else {
+    await page.locator('#select-ds').click();
+    await expect(page.locator('#scene')).toHaveAttribute('data-view', 'playing');
+    await page.locator('#ds-open').click();
+    await page.locator('#ds-demo').click();
+    await expect(page.locator('#ds-status')).toContainText('DS cartridge running', { timeout: 90000 });
+    if (await page.locator('#ds-tools').isVisible()) await page.locator('#ds-close').click();
+  }
+  const frame = page.frames().find(item => item.url().endsWith('player.html'));
+  await frame.evaluate(() => {
+    const game = window.EJS_emulator.gameManager;
+    const getFrameNum = game.getFrameNum.bind(game), simulateInput = game.simulateInput.bind(game);
+    window.shortPressProbe = { frame: getFrameNum(), calls: [], getFrameNum, simulateInput };
+    game.getFrameNum = () => window.shortPressProbe.frame;
+    game.simulateInput = (...args) => {
+      window.shortPressProbe.calls.push(args[2]);
+      return simulateInput(...args);
+    };
+  });
+  const tap = () => frame.evaluate(() => {
+    for (const type of ['keydown', 'keyup'])
+      window.dispatchEvent(new KeyboardEvent(type, { code: 'ArrowRight', key: 'ArrowRight', bubbles: true }));
+  });
+  const calls = () => frame.evaluate(() => window.shortPressProbe.calls);
+  try {
+    await tap();
+    expect(await calls(), 'Release must not overtake the first native frame').toEqual([1]);
+    await frame.evaluate(() => window.shortPressProbe.frame++);
+    await expect.poll(calls).toEqual([1, 0]);
+    await page.locator('#scene-canvas').focus();
+    await page.keyboard.down('ArrowRight');
+    await expect.poll(calls).toEqual([1, 0, 1]);
+    await tap();
+    await frame.evaluate(() => window.shortPressProbe.frame++);
+    await frame.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await calls(), 'A released source must not cancel another held source').toEqual([1, 0, 1]);
+    await page.keyboard.up('ArrowRight');
+    await expect.poll(calls).toEqual([1, 0, 1, 0]);
+    await tap();
+    expect(await calls()).toEqual([1, 0, 1, 0, 1]);
+    await page.locator(system === 'gba' ? '#tools-open' : '#ds-open').click();
+    await page.locator(system === 'gba' ? '#pause' : '#ds-pause').click();
+    await expect.poll(calls).toEqual([1, 0, 1, 0, 1, 0]);
+    await frame.evaluate(() => window.shortPressProbe.frame++);
+    await page.locator(system === 'gba' ? '#pause' : '#ds-pause').click();
+    await frame.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await calls(), 'Cancelled pending releases must not fire again').toEqual([1, 0, 1, 0, 1, 0]);
+  } finally {
+    await frame.evaluate(() => {
+      const game = window.EJS_emulator.gameManager, probe = window.shortPressProbe;
+      game.getFrameNum = probe.getFrameNum;
+      game.simulateInput = probe.simulateInput;
+      delete window.shortPressProbe;
+    });
+  }
+});
+}
+
 test('informational and error popups disappear after five seconds', async ({ page }) => {
   await page.clock.install();
   await page.goto('./');

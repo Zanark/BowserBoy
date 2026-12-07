@@ -14,6 +14,20 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Preserve short native input across slow frames (136/134):
+  126c902/Pages47847915203 passes prior cases but fails DSphone accessible
+  right-pulse marker advancement and mobileGBA100ms gameplay framebuffer.
+  Deploy skipped. Both real-core deterministic regressions fail baseline:
+  actual simulateInput[1,0] arrives before any native frame.
+  Latch only unconsumed ordinary source releases until postMainLoop reports
+  native advancement; install the existing initialization-time hook for both
+  cores without adding DS room presentation. Preserve mixed sources and
+  immediate fast-forward; explicit pause/mode/config/hidden/blur cancellation
+  clears pending input. Blur does not release unrelated held host/gamepad
+  sources. New cancellation regression uses actual pause, not an invented
+  tools-open protocol. Final7-case software batch and78units/check/build pass;
+  original mobile/native controls and all timeouts/quality/clock/save gates
+  unchanged. Sustained DS50FPS/live publication remain unverified.
 - 2026-12-07 / Failure capture follows the suite, not yesterday's failing cases:
   d86fcd1/Pages47843760716 passes all three previous failures but fails
   held-Space Inspect and invalid-import autosave setup; deploy skipped.
