@@ -1825,6 +1825,7 @@ test('molded controls and metallic chroma logo retain physical branding, and fro
   };
   for (const [width, height] of [[1920, 1080], [1440, 1100], [844, 390], [390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height });
+    await page.locator('#scene').dispatchEvent('graphics-restored');
     const logo = await page.locator('.desk-heading h1').boundingBox();
     const notice = await page.locator('#notice').boundingBox();
     expect(notice.y).toBeGreaterThanOrEqual(logo.y + logo.height);
@@ -1839,20 +1840,24 @@ test('molded controls and metallic chroma logo retain physical branding, and fro
   });
   expect(glass.blur).toContain('blur(18px)');
   expect(glass.background).toMatch(/^rgba\(.+, 0\.\d+\)$/);
-  await page.locator('#rom-file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not a ROM') });
-  await expect(page.locator('#notice')).toHaveClass('notice error');
-  await page.evaluate(() => {
-    document.querySelector('#notice-text').textContent =
-      'This long notification fixture checks wrapping and scrolling without reframing the handheld. '.repeat(12);
-  });
+  const showLongError = async () => {
+    await page.locator('#rom-file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not a ROM') });
+    await expect(page.locator('#notice')).toHaveClass('notice error');
+    await page.evaluate(() => {
+      document.querySelector('#notice-text').textContent =
+        'This long notification fixture checks wrapping and scrolling without reframing the handheld. '.repeat(12);
+    });
+  };
   for (const [width, height] of [[844, 390], [320, 568]]) {
     await page.setViewportSize({ width, height });
+    await showLongError();
     await ordinaryFit();
     await expect(page.locator('#notice-dismiss')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: test.info().outputPath(`frosted-long-error-${width}.png`) });
   }
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.locator('#tools-open').click();
+  await showLongError();
   await expect(page.locator('#drawer-notice-host #notice')).toBeVisible();
   const ordinaryDistance = await page.evaluate(async () => {
     const { view } = await import('./src/app.js');
@@ -1868,6 +1873,7 @@ test('molded controls and metallic chroma logo retain physical branding, and fro
   await ordinaryFit();
   await page.locator('#inspect').click();
   await expect(page.locator('#scene')).toHaveAttribute('data-view', 'playing');
+  await showLongError();
   await page.locator('#notice-dismiss').click();
   await expect(page.locator('#notice')).toBeHidden();
   await expect.poll(() => page.evaluate(async () => (await import('./src/app.js')).view.camera.position.z))

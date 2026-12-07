@@ -14,6 +14,17 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Five-second transient notices (135):
+  Completed the queued popup request after the performance milestone.
+  One resettable5000ms timer belongs to the current shared notice; manual
+  dismissal cancels it so neither an old message nor manual close can shorten
+  the next message's lifetime. Persistent inline statuses are unchanged.
+  Exact controlled-clock4999/5000ms, replacement/manual dismissal, VSync and
+  responsive overlay checks all pass (four cases/45.0s, December4 receipt).
+  Long visual fixtures trigger real fresh notices instead of disabling expiry.
+  December7 resume reviews the unchanged source and retained verification;
+  no new test run, performance result, deployment or owner approval is implied.
+  No dependency, paid service, emulator/save/graphics setting change.
 - 2026-12-04 / Source completion and exact redraws (134):
   Native GBA60FPS with room41FPS was a scheduling failure, not only GPU
   throughput. Use the actual pinned initialization-time postMainLoop hook;

@@ -25,6 +25,7 @@ let autoSave = true;
 let selectedSlot = 'manual';
 let checkpointTarget = null;
 let launchCallbacks = null;
+let noticeTimer;
 const pending = new Map();
 const pointers = new Map();
 let preferences = defaultPreferences();
@@ -99,10 +100,12 @@ function renderQuickControls() {
 }
 
 function notice(message, error = false) {
+  clearTimeout(noticeTimer);
   moveNotice();
   $('notice-text').textContent = message;
   $('notice').classList.toggle('error', error);
   $('notice').hidden = false;
+  noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 5000);
 }
 
 function storageFailure(error) {
@@ -732,7 +735,10 @@ document.addEventListener('drop', (event) => {
 });
 $('help-open').addEventListener('click', () => $('help').showModal());
 $('help-close').addEventListener('click', () => $('help').close());
-$('notice-dismiss').addEventListener('click', () => { $('notice').hidden = true; });
+$('notice-dismiss').addEventListener('click', () => {
+  clearTimeout(noticeTimer);
+  $('notice').hidden = true;
+});
 
 function moveNotice() {
   const host = $($('frame-host').open ? 'native-notice-host' : $('tools').open ? 'drawer-notice-host' : 'notice-host');

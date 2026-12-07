@@ -76,6 +76,56 @@ const startSavedDemo = async (page) => {
   return image(page);
 };
 
+test('informational and error popups disappear after five seconds', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./');
+  await waitForDesk(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const notice = page.locator('#notice');
+  await page.locator('#scene').dispatchEvent('graphics-restored');
+  await expect(notice).toBeVisible();
+  await expect(notice).not.toHaveClass(/error/);
+  await page.clock.fastForward(4999);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(notice).toBeHidden();
+  await page.locator('#rom-file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not a ROM') });
+  await expect(notice).toHaveClass(/error/);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(4999);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(notice).toBeHidden();
+});
+
+test('replacement popups receive five fresh seconds and manual dismissal remains immediate', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./');
+  await waitForDesk(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const notice = page.locator('#notice');
+  await page.locator('#scene').dispatchEvent('graphics-restored');
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(4000);
+  await page.locator('#rom-file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not a ROM') });
+  await expect(notice).toHaveClass(/error/);
+  await page.clock.fastForward(1000);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(3999);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(notice).toBeHidden();
+  await page.locator('#scene').dispatchEvent('graphics-restored');
+  await page.locator('#notice-dismiss').click();
+  await expect(notice).toBeHidden();
+  await page.clock.fastForward(4000);
+  await page.locator('#scene').dispatchEvent('graphics-restored');
+  await page.clock.fastForward(1000);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(4000);
+  await expect(notice).toBeHidden();
+});
+
 test('native settings keep the live runtime, persist options and leave the LCD and power lifecycle intact', async ({ page }) => {
   page.on('dialog', (dialog) => dialog.accept());
   await page.goto('./');

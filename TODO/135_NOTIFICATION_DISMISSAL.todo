@@ -1,0 +1,34 @@
+Status: DONE locally; publication remains separate
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/134
+Milestone: Dismiss transient popup notifications after five seconds
+Dependencies: 134_EMULATOR_PERFORMANCE.todo (local performance milestone qualified)
+Purpose: Resume the owner's queued popup request after prioritizing emulator performance.
+
+Tasks:
+- [x] Dismiss shared informational/error popups after five seconds.
+- [x] Restart the deadline for replacement messages and retain immediate manual dismissal.
+- [x] Preserve persistent storage/preference/DS inline status and ordinary notice placement.
+- [x] Verify exact expiry, replacement deadlines, manual dismissal and affected overlay behavior.
+
+Acceptance criteria:
+Every newly displayed shared popup gets five seconds before hiding.
+An older timeout must not dismiss its replacement. Manual dismissal remains
+immediate. No emulator/save/timing setting or paid service changes.
+
+Completion evidence:
+Shared notice() owns one resettable 5000ms timer; manual dismissal cancels it.
+Persistent inline status and emulator/save/rendering settings are unchanged.
+December4 syntax/build and all four selected browser cases pass (45.0s):
+informational/error expiry at4999/5000ms, replacement deadlines, immediate
+manual dismissal, existing VSync warning and responsive frosted overlays.
+The long visual fixture displays fresh real notices before each view rather
+than assuming indefinite popup lifetime. December7 resume reconciles the
+unchanged implementation and retained receipt, not a new browser run.
+This bounded workstream is locally complete, not pushed/deployed or owner-approved.
+
+Completion log:
+2026-12-04: Resume after local performance milestone e3a40e5 passes
+sustained DPR1/2 qualification. Publication remains separate.
+2026-12-07: Reconciled the exact source/test diff and original successful
+receipt; completed local implementation and documentation without new
+dependencies, paid services or changes to the performance milestone.
