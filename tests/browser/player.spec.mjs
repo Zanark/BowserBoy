@@ -1276,6 +1276,7 @@ test('power switch destroys the runtime and cold boots only the in-game save, in
 });
 
 test('power-off storage failure leaves the live game recoverable instead of discarding its save', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 720 });
   await page.goto('./');
   await waitForDesk(page, { expandDock: true });
   await startDemo(page);

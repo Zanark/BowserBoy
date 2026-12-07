@@ -448,6 +448,22 @@ All 78 unit cases, syntax checks and the build pass. No timeout, graphics,
 save behavior, core speed, frameskip or performance threshold was reduced.
 No hosted correction or deployment is yet established.
 
+The `dc593ef` gate (`47854117563`) passes build and eighteen browser shards,
+including the new real-core input regressions and previous mobile failures.
+One storage-recovery case instead receives the existing ten-second native
+command timeout before its injected IndexedDB write failure; deploy is skipped.
+This is not evidence that the storage-failure branch ran. The unchanged case
+passes locally (57 seconds) and with explicit 2x CPU slowdown (60 seconds).
+The latter observes shared host/native long tasks up to 4.76 seconds, but does
+not reproduce or establish the hosted timeout's cause.
+
+That nonvisual storage fixture now starts at 960x720, retaining every native
+save/recovery/iframe/export/error-badge assertion and both ten-second command
+and 120-second case deadlines. The same 2x CPU diagnostic passes in 46.9 seconds;
+this is fixture-cost containment, not a production performance correction or
+causal proof. Application rendering, saves and full-size/performance gates
+remain unchanged. A new complete hosted gate is required.
+
 A fresh 60-second/stress/30-second DPR 2 run of the corrective candidate **does
 not pass all performance gates**:
 

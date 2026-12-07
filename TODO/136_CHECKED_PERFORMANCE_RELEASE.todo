@@ -76,6 +76,13 @@ fullscreen, native settings/power lifecycle and heldSpace.78units/check/build
 pass. No timeout/quality/save/clock/frameskip/threshold reduction.
 
 Completion log:
+- 2026-12-07: dc593ef/Pages47854117563 passes build/18shards, including native
+  input regressions/mobile cases. Storage-recovery case hits native10s command
+  timeout before injected store write; deploy skipped. Unchanged case passes
+  locally57s and2xCPU60s; shared long tasks reach4.76s, not causal CI proof.
+  Nonvisual fixture initial960x720 retains all save/iframe/export/badge/retry
+  assertions and10s/120s deadlines; 2xCPUprobe passes46.9s. No production or
+  quality/FPS gate change. New complete hosted qualification pending.
 2026-12-07: Owner explicitly requests push, deployment, monitoring and proof
 that the fixes actually work on the live site. Public standard-runner
 repository and unchanged release workflow verified before normal push.

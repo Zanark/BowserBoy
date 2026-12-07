@@ -14,6 +14,13 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-07 / Bound nonvisual storage fixture setup (136):
+  dc593ef/Pages47854117563 passes build/18browser shards and prior input
+  failures; power-off storage test gets native command timeout before storage
+  failure branch. Unchanged local57s/controlled2xCPU60s pass; long tasks up to
+ 4.76s observed, no CI reproduction or proven cause. Start this nonvisual
+  fixture960x720; all assertions and10s/120s deadlines remain. Same2xCPU
+  diagnostic passes46.9s. No production/rendering/save/FPS quality reduction.
 - 2026-12-07 / Preserve short native input across slow frames (136/134):
   126c902/Pages47847915203 passes prior cases but fails DSphone accessible
   right-pulse marker advancement and mobileGBA100ms gameplay framebuffer.
