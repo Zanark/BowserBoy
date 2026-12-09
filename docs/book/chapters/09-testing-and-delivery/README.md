@@ -4,6 +4,32 @@
 
 ## Build a ladder of evidence
 
+### Maintenance: three clocks, not one FPS (2026-12-09)
+
+An emulator can keep receiving browser animation callbacks while the native
+game barely advances. It can also emulate quickly while the 3D room submits
+few new LCD images. The live diagnostic panel therefore measures three
+separate deltas over actual elapsed seconds: browser callbacks, native core
+frames and distinct LCD submissions. Existing GPU offscreen passes are not
+counted as additional displayed game frames.
+
+For example, 60 browser callbacks, 240 native frames and two new LCD
+submissions in one second mean 60 Browser FPS, 240 Game FPS and two LCD
+updates/s. The fast-forward count is not capped to make it look like 60.
+This identifies a separation in the pipeline, not the cause of the slow
+display or proof about a physical monitor. Change the condition to a paused
+core: zero native progress is then an explicit paused state, not evidence
+of a failure. A counter reset instead starts a new measurement baseline.
+
+The latest 900 timestamped samples can be downloaded from either settings
+drawer. This bounded in-memory history preserves short collapses alongside
+focus, lighting and existing scheduling context without recording gameplay
+pixels, ROM/save contents or input history. It still disappears if the page
+is closed before download. Interrupted measurements, local-build results,
+hosted results and later human acceptance remain separate evidence.
+See [S-15](../../SOURCES.md#s-15-live-performance-diagnostics-2026-12-09) and the
+[live diagnostic contract](../../../PERFORMANCE.md#live-diagnostics-december-9-maintenance).
+
 ```mermaid
 flowchart TD
     A["Source review and syntax"] --> B["Focused unit behavior"]

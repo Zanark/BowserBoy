@@ -1,5 +1,53 @@
 # Hosted gameplay performance
 
+## Live diagnostics (December 9 maintenance)
+
+The player now has a small bottom-right panel for **Browser FPS**, **Game FPS**
+and **LCD updates/s**. Browser FPS counts `requestAnimationFrame` callbacks;
+Game FPS reads the actual native core frame counter. LCD updates count new
+native revisions submitted by the room renderer, or copied in screen-only
+fullscreen. Neither browser callbacks nor GPU submission prove physical
+monitor scan-out or a game's own animation rate.
+
+These are approximately one-second wall-time windows, not a smoothed
+five-minute average. Native fast-forward can exceed 60. Paused gameplay
+reports zero; loading/power-off/hidden/warm-up states do not invent a rate.
+Counter rollback, a new runtime or a display-mode switch establishes a fresh
+native/LCD baseline. A visible but unfocused window is labelled separately.
+
+**Download performance log** is available in both cartridge/settings drawers.
+It exports the latest 900 samples in chronological order, normally about
+15 minutes while visible. The bounded in-memory log includes raw counters,
+focus/visibility, dimensions/DPR/GPU, native speed/shader settings, light
+toggles, existing GPU-fence ages/recovery wait, audio scheduling context and
+JS heap where available. `null` means unavailable, not zero. Audio source
+metadata is bounded to eight sources; it contains no audio samples.
+Heap bytes are not GPU memory or total application memory. A fence's age is
+not a completed GPU timing measurement. Exported user-agent and GPU metadata
+describe that browser/device, not every device.
+
+No ROM/save content, filenames or input history is collected. No diagnostic
+data is uploaded or written to browser storage. Download before reload/close:
+this is an in-memory recorder, not crash-proof persistence. Hidden-tab
+throttling can create real time gaps; the timestamps retain them. Truncation
+and diagnostic errors are included explicitly. Automation can read the same
+report through the exported `diagnostics.report()` in `src/app.js`.
+
+The owner reported a later, game-specific collapse near 2 FPS after sustained
+play, switching lights off, 4x speed and external-application focus. Earlier
+original-demo results do not qualify that game or those conditions. No
+complete five-minute reproduction, root cause or performance fix is claimed.
+The owner has paused gameplay/performance testing until an explicit signal
+tonight; deploying instrumentation does not lift that pause. Later use the
+local build first, then independently compare the deployed browser with the
+same supplied local game/save. A standalone native emulator or local build
+does not prove the hosted browser has identical rendering/runtime behavior.
+Keep the owned test browser's output muted without disabling native audio
+processing. See [139](../TODO/139_LIVE_PERFORMANCE_DIAGNOSTICS.todo) and
+[138](../TODO/138_OWNER_GBA_PERFORMANCE.todo).
+
+## Existing hosted qualification workflow
+
 The separate **Hosted gameplay FPS and stress** Actions workflow tests
 <https://zanark.github.io/BowserBoy/>. It never substitutes a local build for
 the public website. It is manual-only, has read-only repository permissions,

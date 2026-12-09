@@ -8,16 +8,16 @@
   ],
   "verified": [
     {
-      "id": "137",
-      "file": "TODO/137_GBA_SAVE_EXPORT.todo",
-      "issue": "https://github.com/Zanark/BowserBoy/issues/136",
-      "number": 136,
-      "nodeId": "I_kwDOVhqp0s8AAAABm2B8cg",
-      "itemId": "PVTI_lAHOAe2wCs4Bqc7wzhP8T90",
-      "state": "closed",
-      "reason": "completed",
-      "projectStatus": "Done",
-      "bodySha256": "0a9be9b5e0e7b1588a97e413f9781396d85d12133370c7aec3ec81c3c5de4353"
+      "id": "139",
+      "file": "TODO/139_LIVE_PERFORMANCE_DIAGNOSTICS.todo",
+      "issue": "https://github.com/Zanark/BowserBoy/issues/138",
+      "number": 138,
+      "nodeId": "I_kwDOVhqp0s8AAAABm2_47w",
+      "itemId": "PVTI_lAHOAe2wCs4Bqc7wzhP9QfQ",
+      "state": "open",
+      "reason": null,
+      "projectStatus": "In progress",
+      "bodySha256": "780f7b44a164a2a3354a88c4d198c6a5fa19ea5e1dd34677437b46b154797caf"
     }
   ]
 }

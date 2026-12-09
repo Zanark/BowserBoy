@@ -14,6 +14,47 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-09 / Measuring the game that was actually failing (138/139):
+  The earlier original demo looked healthy, but the owner reported their
+  supplied game becoming nearly unplayable after minutes, dark-room changes,
+  4x speed or clicking outside the browser. That report exposed the limit of
+  the old evidence: a demo was not their sustained gameplay workload.
+  The first supplied-game attempt reached 507 input cycles before the browser
+  was closed near five minutes. Its final page-side sample disappeared with
+  the page, so there was no honest FPS result to report. A later startup wait
+  was corrected, and another attempt stopped when the owner asked.
+  The owner then proposed visible browser and game FPS. Added an independent
+  native counter and a third LCD-submission rate so a busy browser cannot
+  stand in for game progress. Warm-up, pause, focus and reset stay visible.
+  Muted output preserves native audio processing. A fixture/fullscreen/mobile
+  check and a short supplied-game Slot1/counter/pause check pass; a Windows
+  selector and misplaced test registration were corrected before those
+  passes. Neither check supplies the missing five-minute qualification.
+  The owner now wants diagnostics deployed, with testing deferred until their
+  signal tonight. Added a 900-sample local timing/context download to prepare
+  that investigation, without copying ROM/save contents or recording inputs.
+  The later plan is local-build first, then an independent hosted comparison.
+  No root cause or fix is claimed, and no new manual gameplay run follows
+  the final pause. Standard release gates remain in place.
+- 2026-12-09 / Taking the cartridge save out of the browser (137):
+  The player could already accept a .sav from another emulator, but its
+  only export was a BowserBOY checkpoint. The owner's request exposed that
+  asymmetry: bringing progress in was possible; taking the ordinary in-game
+  save back out was not. Renaming a checkpoint would only disguise the wrong
+  format, so Export .sav now requests the live core's existing battery command
+  and downloads its bytes unchanged under the ROM's base filename.
+  A stored checkpoint can lag behind a later in-game save. The phone-sized
+  check deliberately creates that difference, pauses the game and aborts a
+  browser save write. Export still retrieves the newer live bytes without
+  capturing an instant state or changing any slot. A separate downloaded-file
+  round trip cold-boots its battery progress and survives reload.
+  The initial seven-case run is not a clean pass: four pass and three stall
+  during native startup, one with an exact CDNloader timeout. All three
+  unreached cases pass unchanged on the bounded repeat. Empty/read failures,
+  portable-backup regressions,78units/syntax/build also qualify.
+  The feature is local, not deployed. External-emulator/game compatibility
+  still depends on matching ROM/version and raw-save format; no universal
+  guarantee or human acceptance is inferred. No paid resources were added.
 - 2026-12-07 / Actual public delivery verified (136):
   262bcc4/Pages47857834694 build/all19shards/deploy succeed. ActualHTTPS55/55
   payload bytes match;7notice/native/mobile/storage cases pass. Sustained

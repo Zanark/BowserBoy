@@ -27,6 +27,14 @@
       <div id="scene" data-view="table"></div>
       <header class="desk-heading"><div class="desk-brand"><h1><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/website-logo.png"><img src="./assets/website-logo.png" alt="BowserBOY" width="2148" height="732"></picture></h1><div id="notice-host"><div id="notice" class="notice" role="status" aria-live="polite" hidden><span id="notice-text"></span><button id="notice-dismiss" aria-label="Dismiss notification">&times;</button></div></div></div></header>
       <p id="scene-error" role="alert" hidden></p>
+      <aside id="frame-rates" class="frame-rates" aria-label="Live frame-rate diagnostics" aria-live="off">
+        <div data-fps-context>GBA / No game</div>
+        <dl>
+          <div><dt title="Browser requestAnimationFrame callbacks per second, not game speed or physical monitor scan-out">Browser FPS</dt><dd data-fps="browser">--</dd></div>
+          <div><dt title="Actual native emulated frames per second; fast-forward can exceed 60">Game FPS</dt><dd data-fps="game">--</dd></div>
+          <div><dt title="Distinct native frame revisions submitted to the LCD display per second, not physical monitor scan-out">LCD updates/s</dt><dd data-fps="lcd">--</dd></div>
+        </dl>
+      </aside>
       <div id="console-dock" class="console-dock icon-dock movable-dock" data-collapsed>
         <button id="console-drag" data-dock-handle aria-describedby="console-dock-help"></button>
         <button id="console-toggle" data-dock-toggle aria-expanded="false" aria-controls="console-actions"></button>
@@ -159,6 +167,8 @@
       <div class="drawer-header"><div><p class="eyebrow">BEHIND THE CARTRIDGE SLOT</p><h2 id="tools-title">Make yourself at home.</h2></div><button id="tools-close" class="close-button" aria-label="Close cartridge and settings">&times;</button></div>
       <div id="drawer-notice-host"></div>
       <button id="native-open" class="button button-secondary" aria-haspopup="dialog" aria-controls="frame-host" disabled>Advanced EmulatorJS settings</button>
+      <button class="button button-secondary" data-download-performance>Download performance log</button>
+      <p class="fineprint">Live FPS and the latest 900 diagnostic samples, about 15 minutes while visible. This downloads a local JSON file; no ROM, save content or input history is collected or uploaded. Reloading clears the log.</p>
       <section class="drawer-section" aria-labelledby="cartridge-heading">
         <div class="section-heading"><h3 id="cartridge-heading">Cartridge</h3><span class="small-badge" id="storage-badge">CHECKING</span></div>
         <div class="game-info"><span id="game-monogram" aria-hidden="true">?</span><div><h4 id="game-title">No game loaded</h4><p id="game-meta">Choose an uncompressed .gba file, up to 32 MB.</p></div></div>
@@ -225,6 +235,8 @@
       <div class="drawer-header"><div><p class="eyebrow">A SECOND CONSOLE. THE SAME TABLE.</p><h2 id="ds-title">BowserBOY DS</h2></div><button id="ds-close" class="close-button" aria-label="Close DS cartridges">&times;</button></div>
       <p class="fineprint">Nintendo DS direct boot / EmulatorJS 4.2.3 + DeSmuME. A separate console alongside the GBA.</p>
       <p id="ds-status" class="ds-status" role="status" aria-live="polite">Insert a DS cartridge or try the original Twin Lab demo.</p>
+      <button class="button button-secondary" data-download-performance>Download performance log</button>
+      <p class="fineprint">Local-only FPS and timing history for the shared player. No ROM/save content or input history. Download before closing or reloading.</p>
       <section class="drawer-section">
         <h3>Insert a DS game card</h3>
         <p id="ds-game" class="fineprint">No DS cartridge inserted. Uncompressed .nds, up to 512 MB.</p>

@@ -49,7 +49,7 @@ export function summarizeSample(raw, minimumFps, enforceBudget = true) {
 }
 
 // Runs inside the real hosted page. Wrappers observe existing work, never replace its scheduler.
-export async function sampleGameplay({ system, seconds, stress = false }) {
+export async function sampleGameplay({ system, seconds, stress = false, live = false }) {
   const { view } = await import('./src/app.js');
   const mount = system === 'ds' ? '#ds-runtime-mount' : '#runtime-mount';
   const emulator = document.querySelector(`${mount} iframe`)?.contentWindow.EJS_emulator;
@@ -74,9 +74,11 @@ export async function sampleGameplay({ system, seconds, stress = false }) {
     return value;
   };
   let previousNative = readCounter(), previousSubmitted = previousNative;
-  let lastRaf, lastScene, raf, observationError;
+  if (live && typeof window.bbaPerformanceTick !== 'function')
+    throw new Error('The live performance recorder is unavailable.');
+  let lastRaf, lastScene, raf, observationError, pendingTelemetry;
   const fences = new Set(), began = performance.now(), initialMemory = memory();
-  let lastTimeline = began;
+  let lastTimeline = began, lastTelemetry = began - 5000;
   const render = view.render, controller = view.dsController, copy = controller.paintScreens;
   view.render = function (...args) {
     const before = this.lastPaint, fence = this.paintFence, start = performance.now();
@@ -136,6 +138,14 @@ export async function sampleGameplay({ system, seconds, stress = false }) {
           sceneSubmissions: raw.sceneSubmissions, gpuAcknowledgements: raw.gpuAcknowledgements });
         lastTimeline = now;
       }
+      if (live && now - lastTelemetry >= 5000) {
+        lastTelemetry = now;
+        pendingTelemetry = window.bbaPerformanceTick({
+          elapsedMs: now - began, nativeFrames: raw.nativeFrames,
+          sceneSubmissions: raw.sceneSubmissions, distinctCoreFramesSubmitted: raw.distinctCoreFramesSubmitted,
+          gpuAcknowledgements: raw.gpuAcknowledgements,
+        }).catch(error => { observationError = error; });
+      }
       raf = requestAnimationFrame(tick);
     } catch (error) { observationError = error; }
   };
@@ -148,6 +158,7 @@ export async function sampleGameplay({ system, seconds, stress = false }) {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
     } else await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+    await pendingTelemetry;
     if (observationError) throw observationError;
     collect();
     raw.elapsedMs = performance.now() - began;

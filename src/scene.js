@@ -37,6 +37,7 @@ export class HandheldScene {
     this.dsGameplayPose = null;
     this.mode = 'table';
     this.nativeBusy = false;
+    this.displayFrames = { gba: 0, ds: 0 };
     this.onNativeFrame = () => {
       if (this.console === 'gba') this.render(performance.now());
     };
@@ -1440,6 +1441,8 @@ export class HandheldScene {
         this.scene.matrixWorldAutoUpdate = false;
       }
       this.renderer.render(this.scene, this.camera);
+      if (gbaFrameChanged && this.source && !this.source.bbaPaused) this.displayFrames.gba++;
+      if (dsFrameChanged && this.dsController?.source && !this.dsController.source.bbaPaused) this.displayFrames.ds++;
     }
     finally {
       for (const [object, mask] of culled) object.layers.mask = mask;

@@ -1,0 +1,41 @@
+Status: IN_PROGRESS
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/138
+Milestone: Deploy honest live counters and a bounded downloadable diagnostic log.
+Dependencies: None
+Purpose: Prepare observability before resuming the owner's reported GBA slowdown
+investigation. Instrumentation is not a performance repair or qualification.
+
+Tasks:
+- [x] Show independent browser rAF, native game FPS and distinct LCD updates.
+- [x] Handle power, pause, hidden tabs, restore/reset and screen fullscreen.
+- [x] Retain the latest 900 samples in memory; export JSON from both drawers.
+- [x] Include focus, speed/shader, lights, GPU queue, audio timing and heap context.
+- [x] Keep ROM/save bytes, filenames and input history out of the report.
+- [ ] Complete standard release gates and verify actual public diagnostic assets.
+- [ ] Preserve the performance-testing pause until the owner's explicit signal.
+
+Acceptance criteria:
+- No fabricated 60 FPS, fast-forward cap, offscreen-render-pass count or claim
+  of physical monitor scan-out. A stalled active core can report zero.
+- One-second windows and bounded memory; no screenshots, GPU readback,
+  database writes, external telemetry, new workflow or paid infrastructure.
+- Diagnostics errors remain explicit. Log truncation and unavailable fields
+  remain distinguishable from measured zero. Reload/close clears local history.
+- After the owner signals readiness, use a local-build baseline before an
+  independent public-browser comparison with the same supplied game/save.
+- No new manual gameplay/performance run during the current pause.
+
+Completion evidence:
+- Before the owner's final pause: seven focused math/measurement units pass;
+  muted fixture/fullscreen/mobile and supplied-game native-counter/Slot1/pause
+  functional checks pass (2 cases, 1.4 minutes total). Not five-minute gameplay
+  qualification. The later bounded-log addition awaits the standard release gate.
+- Native processing stays active under the owned Chromium --mute-audio flag;
+  no system mute, altered user profile or emulator-audio disable was used.
+
+Completion log:
+- 2026-12-09: Owner requests real browser/game FPS after reporting approximately
+  2 FPS in sustained gameplay, dark room, 4x and external focus. Interrupted
+  attempts did not produce completed qualification; no cause or fix claimed.
+- 2026-12-09: Owner defers testing until tonight and will signal readiness.
+  Prepare/deploy tools only; future local and hosted evidence stay separate.

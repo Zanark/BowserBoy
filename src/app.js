@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import { loadBrand } from './brand.js';
 import { DsController } from './ds-controller.js';
 import { bindDock } from './dock.js';
+import { showFrameRates } from './frame-rates.js';
 
 const $ = (id) => document.getElementById(id);
 const store = new SaveStore();
@@ -484,6 +485,57 @@ function fullscreen() {
 $('fullscreen').addEventListener('click', fullscreen);
 $('quick-fullscreen').addEventListener('click', fullscreen);
 let screenFrame = null;
+let fullscreenFrames = 0, fullscreenSource, fullscreenStamp, diagnosticGpu = null;
+export const diagnostics = showFrameRates($('frame-rates'), () => {
+  const system = view?.console ?? 'gba';
+  const source = system === 'ds' ? ds?.source : view?.source;
+  const focused = document.fullscreenElement === $('screen-focus');
+  const emulator = source?.ownerDocument.defaultView.EJS_emulator;
+  const audio = emulator?.Module?.AL?.currentCtx;
+  if (view && diagnosticGpu === null) {
+    const gl = view.renderer.getContext(), debug = gl.getExtension('WEBGL_debug_renderer_info');
+    diagnosticGpu = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  }
+  return {
+    system, source, nativeFrame: document.hidden ? null : source?.bbaNativeFrame,
+    revision: source?.bbaDisplayRevision ?? null,
+    loading: !source && (busy || !!(system === 'ds' ? ds?.frame : frame)),
+    paused: !!source?.bbaPaused, presentation: focused ? 'fullscreen' : 'room',
+    displayFrames: focused ? fullscreenFrames : view?.displayFrames[system] ?? 0,
+    context: {
+      viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
+      gpu: diagnosticGpu,
+      drawingBuffer: view ? [view.canvas.width, view.canvas.height] : null,
+      speed: emulator?.getSettingValue('fastForward') ?? null,
+      speedRatio: emulator?.getSettingValue('ff-ratio') ?? null,
+      shader: emulator?.getSettingValue('shader') ?? null,
+      lights: Object.fromEntries(['lamp-toggle', 'room-toggle', 'pear-toggle', 'axolotl-toggle']
+        .map(id => [id, $(id).getAttribute('aria-pressed')])),
+      gpuFenceAgesMs: view?.paintFences?.map(fence => Math.max(0, performance.now() - fence.submitted)) ?? null,
+      renderRecoveryMs: Number.isFinite(view?.nextPaint) ? Math.max(0, view.nextPaint - performance.now()) : null,
+      audioState: audio?.audioCtx?.state ?? null,
+      audioSources: Array.isArray(audio?.sources) ? audio.sources.filter(Boolean).slice(0, 8).map(item => ({
+        state: item.state, offset: item.bufOffset, queueLength: item.bufQueue?.length ?? null,
+      })) : null,
+      jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
+    },
+  };
+});
+for (const button of document.querySelectorAll('[data-download-performance]')) {
+  button.addEventListener('click', () => {
+    try {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(diagnostics.report(), null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'bowserboy-performance.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('Performance log export:', error);
+      notice(`Performance log could not download: ${error.message}`, true);
+    }
+  });
+}
 function paintFullscreenScreen() {
   if (document.fullscreenElement !== $('screen-focus')) return;
   try {
@@ -498,6 +550,12 @@ function paintFullscreenScreen() {
     if (!context) throw new Error('The browser could not create the fullscreen display.');
     context.imageSmoothingEnabled = false;
     context.drawImage(source, 0, 0);
+    const stamp = source.bbaFrame;
+    if (!source.bbaPaused && stamp !== undefined && (source !== fullscreenSource || stamp !== fullscreenStamp)) {
+      fullscreenFrames++;
+    }
+    fullscreenSource = source;
+    fullscreenStamp = stamp;
     screenFrame = requestAnimationFrame(paintFullscreenScreen);
   } catch (error) {
     console.error('Screen fullscreen:', error);
@@ -534,6 +592,7 @@ $('play-zoom').addEventListener('input', () => {
 });
 document.addEventListener('fullscreenchange', () => {
   const focused = document.fullscreenElement === $('screen-focus');
+  (focused ? $('screen-focus') : $('player')).append($('frame-rates'));
   view?.setScreenFullscreen(focused);
   $('play-zoom-control').hidden = focused || view?.mode !== 'playing' || !!view?.transition;
   $('quick-screen-fullscreen').setAttribute('aria-pressed', String(focused));

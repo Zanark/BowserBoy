@@ -313,12 +313,17 @@ function initialize(data) {
         started = true;
         window.EJS_emulator.canvas.dataset.bbaDisplay = 'true';
         const emulator = window.EJS_emulator;
+        const nativeFrame = () => {
+          const value = manager().getFrameNum();
+          if (!Number.isInteger(value) || value < 0) throw new Error('The native display frame counter is invalid.');
+          return value;
+        };
         Object.defineProperties(emulator.canvas, {
+          bbaNativeFrame: { get: nativeFrame },
+          bbaDisplayRevision: { get: () => displayRevision },
           bbaFrame: {
             get() {
-              const frame = manager().getFrameNum();
-              if (!Number.isInteger(frame) || frame < 0) throw new Error('The native display frame counter is invalid.');
-              return `${displayRevision}:${frame}:${emulator.canvas.width}x${emulator.canvas.height}`;
+              return `${displayRevision}:${nativeFrame()}:${emulator.canvas.width}x${emulator.canvas.height}`;
             },
           },
           bbaPaused: { get: () => emulator.paused },

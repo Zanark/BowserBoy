@@ -1,5 +1,19 @@
 # Source register and edition boundary
 
+## S-15: live performance diagnostics (2026-12-09)
+
+This maintenance delta is beyond the pinned editions below. Reviewed sources:
+`FrameRateMeter`, `FrameRateHistory` and `showFrameRates` in
+[`src/frame-rates.js`](../../src/frame-rates.js); native `bbaNativeFrame` in
+[`src/player.js`](../../src/player.js); actual LCD submissions in
+[`src/scene.js`](../../src/scene.js); fullscreen and report wiring in
+[`src/app.js`](../../src/app.js). Focused cases live in
+[`tests/unit/frame-rates.test.mjs`](../../tests/unit/frame-rates.test.mjs) and
+[`tests/browser/frame-rates.spec.mjs`](../../tests/browser/frame-rates.spec.mjs).
+This supports separate wall-time rates and bounded local timing/context
+history, not physical scan-out, a completed sustained-game qualification,
+a causal performance repair or a regenerated frozen book.
+
 ## S-14: raw GBA save export (2026-12-09)
 
 This dated maintenance delta is beyond the pinned editions below. Its reviewed

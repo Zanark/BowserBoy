@@ -12,6 +12,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 1100 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    launchOptions: { args: ['--mute-audio'] },
   },
   webServer: {
     command: 'node scripts/serve.mjs --dist --port 5174 --base /BowserBoyAdvance/',

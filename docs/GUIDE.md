@@ -15,6 +15,13 @@ See the [documentation/repository map](README.md) and
 
 ## Website and console names
 
+The bottom-right **live FPS** panel separates browser callbacks, native game
+frames and LCD updates. **Download performance log** in either cartridge
+drawer saves the latest local diagnostic history; download it before closing
+or reloading. It contains no ROM/save content and is not uploaded.
+See [performance diagnostics](PERFORMANCE.md#live-diagnostics-december-9-maintenance)
+for the counters, limitations and current investigation boundary.
+
 The console selector and lighting panel have independent **Move** handles and
 **Collapse/Expand** buttons, like the bottom tools dock. Drag with mouse or
 touch, or focus a handle and use arrow keys; Shift moves faster, Home resets

@@ -1,0 +1,47 @@
+Status: BLOCKED
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/137
+Milestone: Qualify and repair the reported sustained owner-game GBA collapse.
+Dependencies: 134_EMULATOR_PERFORMANCE.todo
+Purpose: Replace insufficient demo-only evidence with the exact supplied local
+ROM and matching backup, retaining normal quality, autosave and free execution.
+
+Tasks:
+- [x] Verify supplied ROM/save identities locally; keep their contents private.
+- [ ] Reproduce five-minute active gameplay on the deployed site.
+- [ ] Measure lights-off, 4x speed and actual external-application focus/recovery.
+- [ ] Identify and repair evidenced runtime/display bottlenecks.
+- [ ] Repeat all supplied-game scenarios for at least five minutes each.
+- [ ] Maintain focused regressions, documentation, causal journal and tracking.
+
+Acceptance criteria:
+- Use only the supplied ROM for gameplay performance qualification, with the
+  supplied .bba-save imported into Slot 1 and A/directional input throughout.
+- Record native progress, distinct displayed frames, GPU acknowledgements,
+  late-window rates, source identity and real visible/focused state.
+- Do not hide a late collapse inside a five-minute average or synthetic blur.
+- Preserve native graphics, normal resolution, lighting, saves and autosave.
+- No ROM/save publication, hosted private-game runs, paid resources or weaker
+  unrelated release gates. Local evidence is not public deployment.
+
+Completion evidence:
+- Supplied backup ROM hash matches the supplied 32MiB ROM exactly.
+- Added opt-in local headed five-minute workload harness; default hosted tests
+  still use their explicitly limited original fixtures.
+- First normal run was closed near five minutes, before its final sample
+  returned. Input activity is not a surviving FPS measurement.
+- A second attempt reached a too-short scene startup wait, subsequently
+  corrected to the existing 90-second ready gate. A later attempt was stopped
+  at the owner's request. No scenario has completed qualification.
+- Performance runs paused until the owner explicitly signals readiness;
+  workstream139 prepares the deployed diagnostics in the meantime.
+
+Completion log:
+- 2026-12-09: Owner reports severe degradation after three minutes, lights-off,
+  4x after one to two minutes, and clicking outside the browser. Requests this
+  exact game/save and at least five minutes of active gameplay. Earlier demo
+  qualification did not establish these conditions.
+- 2026-12-09: Owner asks to stop testing, then requests live browser/game FPS.
+  A short muted functional counter/pause check passes before the final pause;
+  it does not qualify performance. Owner then explicitly defers testing until
+  tonight, recommending local first. No additional manual performance runs.
+  Local-build and hosted-browser results must be independently measured.
