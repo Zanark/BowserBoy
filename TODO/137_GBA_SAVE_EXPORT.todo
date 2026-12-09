@@ -1,0 +1,49 @@
+Status: DONE locally; not deployed.
+GitHub issue: https://github.com/Zanark/BowserBoy/issues/136
+Milestone: Export portable raw GBA in-game saves from cartridge and settings.
+Dependencies: Existing native battery command and GBA raw-save import (129).
+Purpose: Let players take their in-game progress to compatible other emulators.
+
+Tasks:
+- [x] Add an explicit Export .sav action in the combined cartridge/settings drawer.
+- [x] Read current native battery bytes, not a cached checkpoint or .bba-save.
+- [x] Preserve the ROM base filename and reject missing/empty battery data.
+- [x] Keep export independent of browser storage and instant-state capture.
+- [x] Explain in-game saves versus checkpoints and cross-emulator limits.
+- [x] Qualify native export/import round trip, mobile paused export after storage failure and read errors.
+- [x] Complete issue/Project synchronization.
+
+Acceptance criteria:
+- Export produces unchanged native battery bytes in a .sav download with no wrapper.
+- Existing .bba-save export and checkpoint slots are unchanged.
+- Powered-off/loading states disable export; failed/empty native reads show an error.
+- A paused healthy core can export even when app database writes fail.
+- Documentation requires an in-game save and matching game/ROM version; no universal compatibility claim.
+- Local verification, human acceptance and public deployment remain distinct.
+
+Completion evidence:
+- Syntax/build and all78unit tests pass.
+- Seven focused real-core browser cases qualify across the initial and bounded
+  repeat runs: four initial passes, three startup failures, then all three
+  unreached cases pass unchanged in3.2minutes. No deadlines/retries weakened.
+- Downloaded Pixel Lab.sav matches native battery bytes exactly, cold-boots
+  through the existing import and survives reload while preserving slots.
+- At390x844, paused export after an aborted IndexedDB write matches the newer
+  live battery rather than the older checkpoint. No instant-state capture,
+  database mutation or runtime replacement occurs during export.
+- Missing/empty battery and native read errors report failure without a download.
+- Existing .bba-save restore, wrong-ROM rejection and emergency export pass.
+- Initial failures are retained: one exact CDNloader network timeout, two native
+  startup timeouts before export. A passing repeat is not a CDN repair.
+- No dependencies, paid services or workflow changes.
+- Canonical issue136 is closed/completed, Project1 Done; synchronizer independently
+  verified issue body/state, Project membership/status and local backlink.
+- Unrelated cartridge-drawer image remains untouched.
+
+Completion log:
+- 2026-12-09: Owner requests downloadable .sav files for other emulators in
+  Open cartridge and settings. Existing raw import already exists, but Export
+  backup downloads runtime-specific .bba-save; keep the two actions separate.
+- 2026-12-09: Local implementation qualified. Native round trip is not a claim
+  of Android/other-emulator or arbitrary commercial-game compatibility.
+  No push/deployment was requested in this turn; live site remains unchanged.

@@ -95,6 +95,28 @@ along with its saves; it is not a backup or cloud synchronization.
 
 ## Move to another browser or device
 
+### Export an in-game GBA save to another emulator
+
+Save through the game's own **Save** menu first. With that cartridge loaded
+and powered on, open **Open cartridge and settings**, then choose
+**Export .sav** under **Your place, kept.** The downloaded file uses the ROM's
+base name: `Game.gba` becomes `Game.sav`. BowserBOY reads the live core's battery
+bytes, not an older browser checkpoint, and downloads them unchanged. This
+does not upload your progress, capture an instant state, restart the game or
+modify any checkpoint slot.
+
+Open the same game and ROM version in the other emulator and use its
+battery-save/in-game-save import instructions. Some emulators instead expect
+the `.sav` beside the ROM, with a matching base name. Keep the original file:
+different ROM patches, emulator-specific containers or save formats may not
+be compatible. Exact raw-byte export is not a guarantee for every emulator.
+
+Export works while paused and does not depend on IndexedDB writes. If the
+cartridge provides no battery-save bytes, the player reports that explicitly
+instead of downloading an empty file. You still need **Export backup** for an
+exact BowserBOY checkpoint; a raw `.sav` continues only from the game's own
+save point. This GBA option does not change DS save handling.
+
 ### Import an in-game GBA save from another emulator
 
 Use **Import save / backup** with a raw `.sav` from the game's own save
@@ -116,8 +138,8 @@ An explicit retry can load the save for this page session only, with a warning
 that reload will lose it. A successful stored import selects battery boot
 on reload until a subsequent checkpoint is captured. A runtime launch failure
 does not erase existing checkpoint slots; a successfully stored import remains
-available for a subsequent launch. This adds GBA raw-save import only, not
-raw export or DS raw-save support.
+available for a subsequent launch. GBA raw-save export is described above;
+DS raw-save import/export is not provided by this feature.
 
 ### Move a BowserBOY checkpoint
 

@@ -83,3 +83,53 @@ ROM field to disguise incompatibility.
 
 **Source trail:** [S-03 and S-04](../../SOURCES.md);
 [recovery procedures](../../../SAVING.md).
+
+## Later maintenance note: taking progress to another emulator (2026-12-09)
+
+The edition above describes its historical source. The current GBA player also
+supports raw `.sav` import and **Export .sav** in the combined cartridge/settings
+drawer. This note does not reissue the frozen PDF or change its historical claims.
+
+A checkpoint remembers the machine; a battery save remembers what the game
+wrote to its cartridge. Exporting a `.bba-save` under a different extension would
+not make it portable: its JSON, native instant-state bytes and runtime metadata
+are a different representation. Instead, the host requests the adapter's existing
+`battery` command, validates the returned bytes and downloads exactly that array.
+The ROM's base filename is retained so `Game.gba` yields `Game.sav`.
+
+```mermaid
+flowchart TD
+    A["Game's own Save menu"] --> B["Live native battery memory"]
+    B --> C["Existing battery command"]
+    C --> D["Validate bytes; reject absent or empty data"]
+    D --> E["Download unchanged Game.sav"]
+    E --> F["Compatible emulator + matching game/version"]
+```
+
+*Figure 03-02. Raw export crosses a representation boundary without adding a
+BowserBOY container. Matching filenames help discovery, not compatibility.*
+
+Consider a stored checkpoint at room A, followed by an in-game save at room B.
+Export must read the live battery at B, not the database's older battery at A.
+It must also work if a later browser checkpoint write fails. The download path
+therefore has no database write or instant-state capture dependency, and it
+does not replace slots or restart the runtime.
+
+<a id="raw-export-question"></a>
+**Changed-condition retry.** The player is paused and IndexedDB writes fail.
+Can exporting still protect the most recent in-game save? Does it protect
+movement made after that save?
+[Attempt first, then read the explanation.](#raw-export-answer)
+
+<a id="raw-export-answer"></a>
+**Answer.** Yes to the in-game save while the native core remains healthy:
+the `battery` request reads its current bytes even when paused, and Blob download
+does not write IndexedDB. No to later unsaved movement: raw battery memory is
+not an instant-state checkpoint. An empty or failed native read must produce
+an error, not a success notice or an empty backup.
+[Return to the question.](#raw-export-question)
+
+**Maintenance source:** [S-14](../../SOURCES.md#s-14-raw-gba-save-export-2026-12-09)
+and the [current transfer guide](../../../SAVING.md#export-an-in-game-gba-save-to-another-emulator).
+The original-demo native round trip checks byte fidelity and battery boot;
+it does not certify every external emulator or commercial game.

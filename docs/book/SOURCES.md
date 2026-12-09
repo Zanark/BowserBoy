@@ -1,5 +1,21 @@
 # Source register and edition boundary
 
+## S-14: raw GBA save export (2026-12-09)
+
+This dated maintenance delta is beyond the pinned editions below. Its reviewed
+corpus is [`src/app.js`](../../src/app.js), the existing `battery` command in
+[`src/player.js`](../../src/player.js), `validateBatterySave` in
+[`src/cartridge.js`](../../src/cartridge.js), the combined drawer in
+[`web/index.html`](../../web/index.html) and raw-export/native-round-trip cases in
+[`tests/browser/player.spec.mjs`](../../tests/browser/player.spec.mjs).
+It supports unchanged live battery-byte download, ROM-based filenames, explicit
+empty/read errors and independence from checkpoint storage. Current maintenance
+sources are not an immutable source snapshot of the old PDF. Qualification and
+remaining limits are recorded in [workstream 137](../../TODO/137_GBA_SAVE_EXPORT.todo).
+External-emulator/device compatibility is not inferred from a same-core round trip.
+
+## Original edition source boundary
+
 This edition explains application commit
 [`ab912d51ecc615f7aa55a4d27f6a876673739cdf`](https://github.com/Zanark/BowserBoyAdvance/tree/ab912d51ecc615f7aa55a4d27f6a876673739cdf).
 The table identifies actual mechanisms, not just filenames. Links are pinned

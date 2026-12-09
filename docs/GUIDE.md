@@ -722,6 +722,16 @@ view. Scroll within it for sound settings and help.*
   The exact ROM content and runtime version must match; checksums detect damaged
   backup data. Export works even if browser checkpoint writes fail. Each backup
   contains one session, not every slot; import replaces only the selected manual slot.
+- **Export .sav:** in **Open cartridge and settings**, download the running
+  GBA cartridge's current raw in-game save. Save through the game's own menu
+  first, then export. The file keeps the ROM's base name (`Game.gba` becomes
+  `Game.sav`), without checkpoint state, JSON or a BowserBOY wrapper.
+  Import it as a battery/in-game save in a compatible emulator using the same
+  game and ROM version. Some emulators require a particular filename or their
+  own save-import command; renaming alone does not convert an incompatible format.
+  Export also works while paused or after browser saving fails, without
+  changing checkpoints. It requires a powered-on, loaded cartridge; no available
+  battery data produces an error instead of an empty download.
 
 Checkpoints include an instant emulator state and cartridge battery-save bytes
 when the game provides them. Use the game's own save menu as usual.
@@ -739,7 +749,9 @@ SRAM or flash). Save states, compressed files and emulator-specific containers
 are not supported by renaming them `.sav`. Raw saves have no reliable game
 identity or integrity checksum, so a supported size does not prove that the
 game/version matches or that the file is uncorrupted. DS checkpoint imports
-remain separate. Raw `.sav` export and cloud sync are not provided.
+remain separate. Raw export preserves the native battery bytes; arbitrary
+emulator containers and every game/device combination are not qualified.
+Cloud sync is not provided.
 
 **Save manually before closing and export regularly.** Browser data can be
 cleared or evicted, and private browsing may discard it. Saves belong to the

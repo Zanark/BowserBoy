@@ -1138,12 +1138,18 @@ test('device storage upgrades old checkpoints intact and rejects interrupted pow
   expect(result).toEqual({ powered: true, checkpoint: [9, 8, 7], failed: true });
 });
 
-test('raw .sav import cold boots native battery progress, preserves slots and survives reload', async ({ page }) => {
+test('raw .sav export and import cold boot native battery progress, preserve slots and survive reload', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   page.on('dialog', dialog => dialog.accept());
   const expected = await startSavedDemo(page, { expandPanels: false });
   const original = page.frames().find(frame => frame.url().endsWith('player.html'));
-  const bytes = Buffer.from(await original.evaluate(() => [...window.EJS_emulator.gameManager.getSaveFile()]));
+  const nativeBytes = Buffer.from(await original.evaluate(() => [...window.EJS_emulator.gameManager.getSaveFile()]));
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export .sav', exact: true }).click();
+  const download = await downloaded;
+  expect(download.suggestedFilename()).toBe('Pixel Lab.sav');
+  const bytes = await readFile(await download.path());
+  expect(bytes).toEqual(nativeBytes);
   await move(page, 'ArrowDown');
   await move(page, 'ArrowLeft');
   await openTools(page);
@@ -1165,6 +1171,67 @@ test('raw .sav import cold boots native battery progress, preserves slots and su
   await waitForDesk(page, { expandDock: true, expandPanels: false });
   await expect(page.locator('#pause')).toBeEnabled({ timeout: 90000 });
   await expect.poll(() => image(page)).toBe(expected);
+});
+
+test('raw .sav export uses live battery while paused even after browser saving fails', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startSavedDemo(page, { expandPanels: false });
+  const original = page.frames().find(frame => frame.url().endsWith('player.html'));
+  const checkpointBattery = Buffer.from(await original.evaluate(() => [...window.EJS_emulator.gameManager.getSaveFile()]));
+  await move(page, 'ArrowLeft');
+  await move(page, 'x', 60);
+  await openTools(page);
+  await page.locator('#pause').click();
+  const liveBattery = Buffer.from(await original.evaluate(() => [...window.EJS_emulator.gameManager.getSaveFile()]));
+  expect(liveBattery).not.toEqual(checkpointBattery);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (this.name === 'games') this.transaction.abort();
+      return request;
+    };
+  });
+  await page.locator('#save').click();
+  await expect(page.locator('#storage-badge')).toHaveText('SAVE ERROR');
+  await expect(page.locator('#export-sav')).toBeEnabled();
+  const stored = await readStored(page);
+  await original.evaluate(() => {
+    window.EJS_emulator.gameManager.getState = () => { throw new Error('Raw export must not capture a checkpoint.'); };
+  });
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export .sav', exact: true }).click();
+  const download = await downloaded;
+  expect(await readFile(await download.path())).toEqual(liveBattery);
+  expect(await readStored(page)).toEqual(stored);
+  expect(original.isDetached()).toBe(false);
+  await expect(page.locator('#pause')).toHaveText('Resume game');
+});
+
+test('raw .sav export reports missing battery data and native errors without downloading', async ({ page }) => {
+  await page.goto('./');
+  await waitForDesk(page, { expandDock: true });
+  await openTools(page);
+  await expect(page.locator('#export-sav')).toBeDisabled();
+  await startDemo(page);
+  await openTools(page);
+  const original = page.frames().find(frame => frame.url().endsWith('player.html'));
+  const downloads = [];
+  page.on('download', download => downloads.push(download));
+  for (const value of ['missing', 'empty', 'error']) {
+    await original.evaluate(value => {
+      window.EJS_emulator.gameManager.getSaveFile = () => {
+        if (value === 'error') throw new Error('Injected battery read failure');
+        return value === 'missing' ? null : new Uint8Array();
+      };
+    }, value);
+    await page.locator('#export-sav').click();
+    await expect(page.locator('#notice')).toContainText(value === 'error' ?
+      'Injected battery read failure' : 'No in-game cartridge save is available');
+    await expect(page.locator('#export-sav')).toBeEnabled();
+  }
+  expect(downloads).toHaveLength(0);
+  expect(original.isDetached()).toBe(false);
 });
 
 test('invalid or cancelled raw imports do not replace the game or stored progress', async ({ page }) => {

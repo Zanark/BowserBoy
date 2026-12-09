@@ -132,7 +132,7 @@ function updateControls() {
   const boxMoving = !!view?.gameShelves.motion;
   for (const id of ['select-gba', 'select-ds']) $(id).disabled = busy || boxMoving || selectingConsole || !!ds?.busy || !view;
   for (const id of ['upload', 'rom-file', 'demo', 'volume', 'mute', 'shader', 'reset-controls']) $(id).disabled = busy;
-  for (const id of ['pause', 'fullscreen', 'export', 'import', 'native-open']) $(id).disabled = !running || busy;
+  for (const id of ['pause', 'fullscreen', 'export', 'export-sav', 'import', 'native-open']) $(id).disabled = !running || busy;
   $('native-close').disabled = busy;
   $('hardware-power').disabled = busy || boxMoving || !view;
   $('hardware-power').setAttribute('aria-pressed', String(powered));
@@ -632,6 +632,17 @@ $('checkpoint-slot').addEventListener('change', () => {
   selectedSlot = $('checkpoint-slot').value;
   updateControls();
 });
+$('export-sav').addEventListener('click', () => void operation(async () => {
+  const sram = validateBatterySave(await command('battery'));
+  if (!sram?.byteLength) throw new Error('No in-game cartridge save is available yet. Save using the game\'s own Save menu, then try Export .sav again.');
+  const url = URL.createObjectURL(new Blob([sram], { type: 'application/octet-stream' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = game.fileName.replace(/\.gba$/i, '.sav');
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  notice('In-game .sav download requested. Use the same game and ROM version in a compatible emulator; this is not a checkpoint.');
+}));
 $('export').addEventListener('click', () => void operation(async () => {
   const capture = await command('capture');
   const backup = await encodeBackup(game, capture);
