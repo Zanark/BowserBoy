@@ -26,6 +26,12 @@ Acceptance criteria:
 - No new manual gameplay/performance run during the current pause.
 
 Completion evidence:
+- 82 units, syntax and static build pass. Four focused counter/history cases
+  also pass after epoch handling, including a forward checkpoint jump.
+- Initial Pages48373974188 blocks deployment: the read-only overlay intercepts
+  clicks on tools at overlapping dock positions, including the new phone-sized
+  log-download regression. Made the noninteractive HUD pointer-transparent;
+  the original click regressions and full release gate remain unchanged.
 - Before the owner's final pause: seven focused math/measurement units pass;
   muted fixture/fullscreen/mobile and supplied-game native-counter/Slot1/pause
   functional checks pass (2 cases, 1.4 minutes total). Not five-minute gameplay

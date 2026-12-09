@@ -36,6 +36,11 @@ Completion log:
   The later plan is local-build first, then an independent hosted comparison.
   No root cause or fix is claimed, and no new manual gameplay run follows
   the final pause. Standard release gates remain in place.
+  The first release is correctly blocked before deployment: the FPS overlay
+  can sit above a moved/mobile tools dock and intercept its clicks. Existing
+  tool regressions and the new log-download case expose the same obstruction.
+  The panel has no actions, so making it pointer-transparent fixes the
+  ownership mistake without forcing clicks, moving controls or skipping gates.
 - 2026-12-09 / Taking the cartridge save out of the browser (137):
   The player could already accept a .sav from another emulator, but its
   only export was a BowserBOY checkpoint. The owner's request exposed that
