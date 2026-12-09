@@ -14,6 +14,22 @@ Completion evidence:
 - Verified upstream v4.2.3 source maps gba to mgba.
 
 Completion log:
+- 2026-12-10 / The instruments reach the public player (139):
+  The pointer-transparent correction e175601 passes the changed interaction
+  checks, but the first corrective gate still stops at the existing underside
+  power case's final screenshot after its input/layout assertions complete.
+  Its trace identifies the screenshot boundary; no renderer repair or longer
+  deadline is invented. A bounded failed-job repeat with identical source,
+  assertions and settings succeeds, allowing Pages48377121567 attempt2 to
+  deploy through the complete gate.
+  A local Windows-byte comparison initially uses the wrong reference:
+  checkout text has CRLF while the Linux artifact has LF. Compare against
+  the exact deployed artifact instead; all56 public payload files match.
+  The upload omits .nojekyll, so that marker is not a public-file match.
+  The live player now has browser/native/LCD readouts and a local timing-log
+  download in both drawers. The same release also ships137's raw .sav export.
+  No new manual gameplay or sustained performance run follows the owner's
+  pause, and the reported slowdown remains an open investigation.
 - 2026-12-09 / Measuring the game that was actually failing (138/139):
   The earlier original demo looked healthy, but the owner reported their
   supplied game becoming nearly unplayable after minutes, dark-room changes,

@@ -1,4 +1,4 @@
-Status: IN_PROGRESS
+Status: DONE
 GitHub issue: https://github.com/Zanark/BowserBoy/issues/138
 Milestone: Deploy honest live counters and a bounded downloadable diagnostic log.
 Dependencies: None
@@ -11,8 +11,8 @@ Tasks:
 - [x] Retain the latest 900 samples in memory; export JSON from both drawers.
 - [x] Include focus, speed/shader, lights, GPU queue, audio timing and heap context.
 - [x] Keep ROM/save bytes, filenames and input history out of the report.
-- [ ] Complete standard release gates and verify actual public diagnostic assets.
-- [ ] Preserve the performance-testing pause until the owner's explicit signal.
+- [x] Complete standard release gates and verify actual public diagnostic assets.
+- [x] Preserve the performance-testing pause until the owner's explicit signal.
 
 Acceptance criteria:
 - No fabricated 60 FPS, fast-forward cap, offscreen-render-pass count or claim
@@ -26,12 +26,27 @@ Acceptance criteria:
 - No new manual gameplay/performance run during the current pause.
 
 Completion evidence:
+- e175601e7fffdac54c6b126e8a61b283543686e2 deploys through
+  Pages48377121567 attempt2: build, all nineteen browser shards and deployment
+  succeed. The unchanged failed-job repeat passes; earlier failures remain
+  recorded below and are not claimed repaired by a passing repeat.
+- All56 actual public payload files match the exact successful github-pages
+  artifact, including the diagnostic panel and both log-download controls.
+  Windows checkout CRLF is not an exact Linux artifact reference; .nojekyll
+  is absent from that uploaded artifact and is not counted as a public file.
+- Delivery is verified without launching another browser/gameplay/performance
+  session. The owner's sustained-game investigation remains BLOCKED in138.
 - 82 units, syntax and static build pass. Four focused counter/history cases
   also pass after epoch handling, including a forward checkpoint jump.
 - Initial Pages48373974188 blocks deployment: the read-only overlay intercepts
   clicks on tools at overlapping dock positions, including the new phone-sized
   log-download regression. Made the noninteractive HUD pointer-transparent;
   the original click regressions and full release gate remain unchanged.
+- Corrective Pages48377121567 attempt1 passes the other eighteen shards;
+  the existing underside-power case reaches its final screenshot after the
+  interaction assertions and exceeds its unchanged 120-second total limit.
+  Downloaded trace call qqbw@477 identifies that boundary. A bounded native
+  failed-job rerun retains source, assertions, graphics and deadlines.
 - Before the owner's final pause: seven focused math/measurement units pass;
   muted fixture/fullscreen/mobile and supplied-game native-counter/Slot1/pause
   functional checks pass (2 cases, 1.4 minutes total). Not five-minute gameplay
@@ -40,6 +55,9 @@ Completion evidence:
   no system mute, altered user profile or emulator-audio disable was used.
 
 Completion log:
+- 2026-12-10: Public diagnostic delivery verified at
+  https://zanark.github.io/BowserBoy/ after successful attempt2. Prepare tools
+  does not mean the reported lag is fixed or five-minute conditions qualified.
 - 2026-12-09: Owner requests real browser/game FPS after reporting approximately
   2 FPS in sustained gameplay, dark room, 4x and external focus. Interrupted
   attempts did not produce completed qualification; no cause or fix claimed.

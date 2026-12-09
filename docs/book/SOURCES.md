@@ -13,6 +13,10 @@ This maintenance delta is beyond the pinned editions below. Reviewed sources:
 This supports separate wall-time rates and bounded local timing/context
 history, not physical scan-out, a completed sustained-game qualification,
 a causal performance repair or a regenerated frozen book.
+The December 10 input-ownership correction is pinned to `e175601` in
+[`web/styles.css`](../../web/styles.css): the read-only HUD must not intercept
+overlapping dock controls. Its observed failure and correction are recorded
+in [workstream 139](../../TODO/139_LIVE_PERFORMANCE_DIAGNOSTICS.todo).
 
 ## S-14: raw GBA save export (2026-12-09)
 

@@ -1,4 +1,4 @@
-Status: DONE locally; not deployed.
+Status: DONE; public delivery verified through139.
 GitHub issue: https://github.com/Zanark/BowserBoy/issues/136
 Milestone: Export portable raw GBA in-game saves from cartridge and settings.
 Dependencies: Existing native battery command and GBA raw-save import (129).
@@ -22,6 +22,9 @@ Acceptance criteria:
 - Local verification, human acceptance and public deployment remain distinct.
 
 Completion evidence:
+- Public source e175601/Pages48377121567 attempt2 includes this separately
+  committed feature (dd12024). All56 public payload files match the exact
+  successful Pages artifact. No new gameplay session followed the owner's pause.
 - Syntax/build and all78unit tests pass.
 - Seven focused real-core browser cases qualify across the initial and bounded
   repeat runs: four initial passes, three startup failures, then all three
@@ -41,6 +44,8 @@ Completion evidence:
 - Unrelated cartridge-drawer image remains untouched.
 
 Completion log:
+- 2026-12-10: Shipped with the checked diagnostic release139. Earlier local-only
+  qualification remains historical; external-emulator compatibility limits stand.
 - 2026-12-09: Owner requests downloadable .sav files for other emulators in
   Open cartridge and settings. Existing raw import already exists, but Export
   backup downloads runtime-specific .bba-save; keep the two actions separate.

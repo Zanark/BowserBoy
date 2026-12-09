@@ -7,6 +7,36 @@ The [engineering book](book/README.md) explains the mechanisms and failure
 lessons. Its source edition and local preview media do not replace this release
 record or constitute fresh execution of historical tests.
 
+## Live performance diagnostics, 2026-12-10 (deployed)
+
+Source
+[`e175601e7fffdac54c6b126e8a61b283543686e2`](https://github.com/Zanark/BowserBoy/commit/e175601e7fffdac54c6b126e8a61b283543686e2)
+deploys through
+[Pages48377121567, attempt2](https://github.com/Zanark/BowserBoy/actions/runs/48377121567/attempts/2):
+build, all nineteen browser shards and deployment succeed. All56 actual public
+payload files match the exact successful Pages artifact, including the new
+FPS module, panel and two performance-log download controls. The same release
+includes the previously qualified raw GBA `.sav` export.
+
+The initial diagnostics release48373974188 correctly blocks an input defect:
+the fixed read-only overlay intercepts overlapping dock controls. The source
+correction makes it pointer-transparent rather than forcing test clicks.
+Corrective attempt1 then reaches the existing underside-power case's final
+screenshot after its interaction assertions, but exceeds the120second total
+deadline. A bounded failed-job repeat passes with identical source, assertions,
+graphics and deadlines. That repeat is not a causal screenshot-timeout repair.
+
+Exact-byte verification uses the Linux deployment artifact, not Windows
+checkout text with different line endings. The uploaded artifact excludes
+`.nojekyll`; it is not counted among the56 publicly served files.
+
+The owner paused further gameplay/performance sessions until an explicit
+readiness signal. Delivery verification used static HTTPS requests only.
+Browser callbacks, native progress and LCD submissions are distinct clocks,
+not proof that the reported sustained slowdown is fixed. No five-minute
+supplied-game condition is qualified; later testing starts locally and then
+compares the hosted browser independently, with owned browser output muted.
+
 ## Checked ten-slot checkpoint release, 2026-12-04 (deployed)
 
 Source

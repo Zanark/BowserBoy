@@ -27,6 +27,14 @@ focus, lighting and existing scheduling context without recording gameplay
 pixels, ROM/save contents or input history. It still disappears if the page
 is closed before download. Interrupted measurements, local-build results,
 hosted results and later human acceptance remain separate evidence.
+
+The observer must also preserve the controls it measures. The first release
+gate found the fixed HUD overlapping movable and phone-sized tools docks,
+where it intercepted clicks. Since this panel has no actions, making it
+pointer-transparent preserves the underlying input owner. Forcing test clicks
+would instead conceal a real interaction defect. Counter-math checks alone
+could not expose it; the ordinary tools click and log-download checks did.
+
 See [S-15](../../SOURCES.md#s-15-live-performance-diagnostics-2026-12-09) and the
 [live diagnostic contract](../../../PERFORMANCE.md#live-diagnostics-december-9-maintenance).
 

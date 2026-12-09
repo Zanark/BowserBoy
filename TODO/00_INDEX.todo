@@ -1,8 +1,8 @@
 BowserBOY workstreams
 ====================
-139_LIVE_PERFORMANCE_DIAGNOSTICS.todo - IN_PROGRESS: browser/native/LCD live rates and bounded local JSON history; deploy tools now, gameplay/performance testing waits for the owner's signal.
+139_LIVE_PERFORMANCE_DIAGNOSTICS.todo - DONE public: e175601/Pages48377121567attempt2 succeeds;56 public artifact-byte matches, three live rates and bounded JSON history. Gameplay/performance testing waits for the owner's signal.
 138_OWNER_GBA_PERFORMANCE.todo - BLOCKED by owner pause: later local-first supplied-game baseline, then independent hosted comparison; no five-minute condition qualified or performance fix established.
-137_GBA_SAVE_EXPORT.todo - DONE locally: raw native GBA .sav download, exact-byte/native round trip and paused storage-failure export; not deployed.
+137_GBA_SAVE_EXPORT.todo - DONE public through139: raw native GBA .sav download, exact-byte/native round trip and paused storage-failure export; compatibility limits preserved.
 136_CHECKED_PERFORMANCE_RELEASE.todo - DONE:262bcc4/Pages47857834694 succeeds;55public byte matches,7actualHTTPS cases and four sustained DPR1/2 original-demo qualifications. Preserve first GBA DPR2 stress failure.
 135_NOTIFICATION_DISMISSAL.todo - DONE public: five-second transient lifetime, replacement deadline and manual dismissal verified on actual HTTPS.
 134_EMULATOR_PERFORMANCE.todo - IN_PROGRESS: actual public original demos pass50FPS steady/recovery DPR1/2; intermittent checkpoint stress, software-GPU and owner-game/device qualification remain open.
